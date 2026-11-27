@@ -16,11 +16,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { carryNext, safeRedirectPath } from "@/lib/utils";
 
-// Onboarded users are bounced from /onboarding to ?next= (or /); a first-time Google login lands in
-// onboarding, which asks for the role itself. Every hop carries ?next= along (carryNext).
 const NEXT = "/onboarding";
 
-// Same card system as sign-up (after vgen.co)
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -47,7 +44,6 @@ export function LoginForm() {
       setIsLoading(false);
       return;
     }
-    // In the modal, onboarded users go where they were headed, else stay on the page underneath
     const next = new URLSearchParams(location.search).get("next");
     if (modal) {
       const { data: profile } = await supabase
@@ -62,7 +58,6 @@ export function LoginForm() {
       }
     }
     router.push(carryNext(NEXT, location.search));
-    // Root layout's header is server-rendered; refresh so it shows the user
     router.refresh();
   };
 
@@ -102,7 +97,6 @@ export function LoginForm() {
               />
             )}
           </Field>
-          {/* After the field in the DOM so Tab goes email → password → this link */}
           <Link
             href="/auth/forgot-password"
             className="self-end text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
@@ -124,7 +118,6 @@ export function LoginForm() {
         <Link
           href="/auth/sign-up"
           replace
-          // Keeps ?next= (read on click: rendering it would need useSearchParams and a Suspense boundary)
           onClick={(e) => {
             e.preventDefault();
             router.replace(carryNext("/auth/sign-up", location.search));

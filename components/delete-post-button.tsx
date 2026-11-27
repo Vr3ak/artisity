@@ -29,7 +29,6 @@ export function DeletePostButton({
       setBusy(false);
       return setError(error.message);
     }
-    // The post is gone either way; leftover images only costs storage
     await supabase.storage.from("profile-images").remove(imagePaths);
     router.push("/profile?tab=portfolio");
     router.refresh();

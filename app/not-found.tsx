@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-// Replaces Next's built-in 404, whose own dark-mode styles override the site theme
 export default function NotFound() {
   return (
     <main className="mx-auto flex w-full max-w-md flex-col items-center gap-4 px-4 py-24 text-center">

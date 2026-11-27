@@ -16,7 +16,6 @@ import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-// Sets the signed-in user's password: after a reset link, or as the last step of email sign-up.
 export function UpdatePasswordForm({
   title = "Reset your password",
   description = "Enter a new password for your account.",

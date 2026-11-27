@@ -23,8 +23,6 @@ function Notice({ children }: { children: React.ReactNode }) {
   );
 }
 
-// Email change. double_confirm_changes is on, so Supabase mails a link to both the old and the new
-// address and switches only once both are confirmed.
 export function EmailSettings({ email }: { email: string }) {
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -81,8 +79,6 @@ export function EmailSettings({ email }: { email: string }) {
   );
 }
 
-// Change, or set for the first time if they signed up with Google. secure_password_change is off,
-// so a signed-in session is enough.
 export function PasswordSettings() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -148,7 +144,6 @@ export function SessionSettings() {
   const logoutEverywhere = async () => {
     setBusy(true);
     await createClient().auth.signOut({ scope: "global" });
-    // Full load, like the menu's Log out: this page now redirects
     window.location.assign("/auth/login");
   };
   return (
@@ -163,7 +158,6 @@ export function SessionSettings() {
   );
 }
 
-// Same choice as the account menu's segmented control (both use useTheme, so they stay in sync)
 export function ThemeSettings() {
   const { theme, setTheme } = useTheme();
   return (

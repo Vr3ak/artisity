@@ -15,8 +15,6 @@ import { Loader2, MoreHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-// "More" menu on a profile or chat: report the user, or block/unblock them.
-// blocked = the viewer has blocked this user (being blocked by them is never revealed).
 export function SafetyMenu({
   userId,
   name,
@@ -33,7 +31,6 @@ export function SafetyMenu({
   const router = useRouter();
   const close = () => setDialog(null);
 
-  // The transition stays pending through the refresh, so the spinner lasts until the page updates
   const [unblocking, startUnblock] = useTransition();
   const unblock = () =>
     startUnblock(async () => {
@@ -89,7 +86,6 @@ function BlockDialog({ userId, name, onClose }: { userId: string; name: string; 
     setBusy(true);
     setError(null);
     const { error } = await createClient().from("blocks").insert({ blocked_id: userId });
-    // 23505: already blocked
     if (error && error.code !== "23505") {
       setBusy(false);
       return setError(errorText(error, "Couldn't block. Try again."));

@@ -29,7 +29,6 @@ function preview(item: InboxItem, userId: string) {
   return last.sender_id === userId ? `You: ${text}` : text
 }
 
-// Time today, else "Nov 3"
 function shortDate(iso: string) {
   const d = new Date(iso)
   return d.toDateString() === new Date().toDateString()
@@ -42,8 +41,6 @@ export function Inbox({ userId, items }: { userId: string; items: InboxItem[] })
   const router = useRouter()
   const [query, setQuery] = useState('')
 
-  // New messages in any thread, and the viewer's own reads, re-sort the list and update previews/unread.
-  // RLS limits postgres_changes to the viewer's conversations.
   useEffect(() => {
     const supabase = createClient()
     const channel = supabase
@@ -94,7 +91,6 @@ export function Inbox({ userId, items }: { userId: string; items: InboxItem[] })
         <ul className="min-h-0 flex-1 overflow-y-auto">
           {shown.map((item) => {
             const active = pathname === `/messages/${item.id}`
-            // The open thread is being read right now
             const unread = item.unread && !active
             return (
               <li key={item.id}>
@@ -154,8 +150,6 @@ export function Inbox({ userId, items }: { userId: string; items: InboxItem[] })
 const WIDTH_KEY = 'inbox-width'
 const MIN_W = 240
 
-// Draggable divider between the conversation list and the chat (md and up). It sets --inbox-w on the
-// shared parent, which the list's width reads; arrow keys nudge it. The width is remembered per browser.
 export function InboxResizer() {
   const handle = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState<number | null>(null)
@@ -194,7 +188,7 @@ export function InboxResizer() {
       aria-valuemin={MIN_W}
       tabIndex={0}
       onPointerDown={(e) => {
-        e.preventDefault() // no text selection while dragging
+        e.preventDefault()
         e.currentTarget.setPointerCapture(e.pointerId)
       }}
       onPointerMove={(e) => {

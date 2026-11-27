@@ -1,4 +1,3 @@
-// Values must match the public.art_category enum in supabase/schemas/profiles.sql
 export const CATEGORIES = [
   { value: "illustration", label: "Illustration" },
   { value: "branding_graphic", label: "Branding & Graphic" },
@@ -21,7 +20,6 @@ export const isCategory = (value: unknown): value is Category =>
 export const categoryLabel = (value: string) =>
   CATEGORIES.find((c) => c.value === value)?.label ?? value;
 
-// Values must match the public.report_reason enum in supabase/schemas/safety.sql
 export const REPORT_REASONS = [
   { value: "spam", label: "Spam" },
   { value: "harassment", label: "Harassment or hate" },
@@ -35,7 +33,6 @@ export const REPORT_REASONS = [
 export const reportReasonLabel = (value: string) =>
   REPORT_REASONS.find((r) => r.value === value)?.label ?? value;
 
-// Shown on the legal pages and in errors that need a human
 export const SUPPORT_EMAIL = "support@artisity.co";
 
 export const PROVINCES = [
@@ -78,6 +75,5 @@ export const BUSINESS_TYPES = [
   "Other",
 ];
 
-// Must match the services.currency check constraint
 export const CURRENCIES = ["USD", "KHR"] as const;
 export type Currency = (typeof CURRENCIES)[number];

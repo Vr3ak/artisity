@@ -22,8 +22,6 @@ import {
 import { CATEGORIES, type Category } from "@/lib/options";
 import { cn } from "@/lib/utils";
 
-// Each category gets its own glossy disc: a two-stop gradient (light top-left to deep bottom-right)
-// with a matching drop shadow. Colors are fixed in both themes; the white icon reads on all of them.
 const ICONS: Record<Category, { Icon: LucideIcon; from: string; to: string }> = {
   illustration: { Icon: Brush, from: "#FF8AC4", to: "#D81B72" },
   branding_graphic: { Icon: PenTool, from: "#FFD84D", to: "#E09400" },
@@ -58,17 +56,12 @@ function Disc({ Icon, from, to, large }: { Icon: LucideIcon; from?: string; to?:
           : undefined
       }
     >
-      {/* Gloss: a soft white sheen over the top half */}
       <span aria-hidden className="absolute inset-x-1 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/45 to-white/0" />
       <Icon className={cn("relative drop-shadow-[0_1px_1px_rgb(0_0_0/0.25)]", large ? "size-6" : "size-[18px]")} aria-hidden />
     </span>
   );
 }
 
-// Category links to /artists: a colored disc plus plain text. One swipeable row on phones, wrapped from md up;
-// `bleed` lets the row run to the screen edge inside a padded container of that width; `large` is the home page's bigger set.
-// `row` never wraps (the home feed's docked bar) and adds behance.net-style ‹ › buttons for mouse users.
-// `feed` links filter the home feed's posts in place (`/?category=`) instead of opening /artists.
 export function CategoryChips({
   active,
   withAll = false,
@@ -90,8 +83,6 @@ export function CategoryChips({
     const el = nav.current;
     if (el) setEdge({ start: el.scrollLeft <= 1, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 });
   };
-  // On phones the row scrolls sideways; centre the selected chip in it. Only the row moves
-  // (scrollIntoView would also scroll the page to a copy that's off screen).
   useEffect(() => {
     const el = nav.current;
     const chip = el?.querySelector('[aria-current="page"]');
@@ -149,7 +140,6 @@ export function CategoryChips({
     </nav>
   );
   if (!row) return chips;
-  // Touch screens swipe; the buttons are for mice, which can't scroll sideways
   const arrow = "absolute inset-y-0 z-10 hidden items-center from-background from-60% to-transparent [@media(hover:hover)]:flex";
   const button = "flex size-9 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-float transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (

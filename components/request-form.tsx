@@ -34,7 +34,6 @@ export function RequestForm({
   );
   const [brief, setBrief] = useState("");
   const [budget, setBudget] = useState("");
-  // Fiverr shows the gig's price beside the order: the chosen service's range, in its currency
   const priceOf = (c: string) => services.find((s) => s.category === c);
   const price = priceOf(category);
   const [currency, setCurrency] = useState<string>(price?.currency ?? CURRENCIES[0]);
@@ -64,7 +63,6 @@ export function RequestForm({
         .select("id")
         .single();
       if (error) throw error;
-      // The request page embeds this pair's chat
       await openConversation(supabase, userId, artistId);
       router.push(`/requests/${data.id}`);
     } catch (error: unknown) {
@@ -73,7 +71,6 @@ export function RequestForm({
     }
   };
 
-  // Same page shape as /posts/new: heading above a filled card of flow fields
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
@@ -106,7 +103,6 @@ export function RequestForm({
               value={category}
               onChange={(e) => {
                 setCategory(e.target.value);
-                // Follow the service's currency until the client types a budget of their own
                 const next = priceOf(e.target.value);
                 if (next && !budget) setCurrency(next.currency);
               }}

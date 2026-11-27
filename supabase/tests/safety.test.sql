@@ -1,9 +1,7 @@
--- npx supabase test db --local
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(13);
 
--- client (c), artist (a), admin (x)
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000c', 'c@test.local'),
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -18,7 +16,6 @@ $$;
 
 set local role authenticated;
 
--- Blocks
 select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
 insert into public.conversations (id, artist_id) values ('00000000-0000-0000-0000-0000000000cc', '00000000-0000-0000-0000-00000000000a');
 select lives_ok($$ insert into public.blocks (blocked_id) values ('00000000-0000-0000-0000-00000000000a') $$, 'client blocks artist');
@@ -34,7 +31,6 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
 delete from public.blocks where blocked_id = '00000000-0000-0000-0000-00000000000a';
 select lives_ok($$ insert into public.messages (conversation_id, body) values ('00000000-0000-0000-0000-0000000000cc', 'hi') $$, 'unblocking restores messaging');
 
--- Reports
 select lives_ok($$ insert into public.reports (reported_id, reason, details) values ('00000000-0000-0000-0000-00000000000a', 'scam', 'asked for payment upfront') $$, 'client reports artist');
 select throws_ok($$ insert into public.reports (reporter_id, reported_id, reason) values ('00000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-00000000000a', 'spam') $$, '42501', null, 'cannot report as someone else');
 update public.reports set resolved_at = now();

@@ -1,6 +1,3 @@
--- A user's like on a post: the heart on feed cards and post pages, listed on /favorites.
--- Who liked what is private: only the liker can see their own rows. The total per post is public
--- (posts.like_count, kept by the trigger below).
 create table public.post_likes (
   user_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
   post_id uuid not null references public.posts (id) on delete cascade,
@@ -8,7 +5,6 @@ create table public.post_likes (
   primary key (user_id, post_id)
 );
 
--- The primary key covers lookups by user; this one serves the post_id foreign key (cascading deletes)
 create index post_likes_post_id_idx on public.post_likes (post_id);
 
 alter table public.post_likes enable row level security;
@@ -28,10 +24,6 @@ create policy "post_likes: delete own" on public.post_likes
 revoke all on public.post_likes from anon, authenticated;
 grant select, insert, delete on public.post_likes to authenticated;
 
--- Users can't update posts, so the like total is kept here. Row-level +1/-1 updates are atomic.
--- On a post's cascading delete the update finds no row, which is fine.
--- An artist's likes on their own posts are kept (their heart works) but not counted, so they can't
--- push themselves into the hero.
 create function private.count_post_like()
 returns trigger
 language plpgsql

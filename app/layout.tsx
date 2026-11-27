@@ -16,7 +16,6 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Artisity", type: "website" },
 };
 
-// viewport-fit=cover makes env(safe-area-inset-bottom) report the home-indicator inset
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
@@ -39,7 +38,6 @@ export default function RootLayout({
   modal: React.ReactNode;
 }>) {
   return (
-    // THEME_SCRIPT sets the class on <html> before paint, so React sees a mismatch
     <html lang="en" suppressHydrationWarning>
       <body className={`${poppins.className} antialiased`}>
         <Script
@@ -52,7 +50,6 @@ export default function RootLayout({
             <TopNav />
           </Suspense>
         </header>
-        {/* Clears the fixed mobile tab bar */}
         <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
           {children}
         </div>

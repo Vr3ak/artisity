@@ -10,7 +10,6 @@ async function Blocked() {
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/auth/login");
 
-  // RLS returns only the viewer's own blocks
   const { data: rows, error } = await supabase
     .from("blocks")
     .select("blocked_id, blocked:profiles!blocks_blocked_id_fkey(display_name, username, avatar_url, role)")
@@ -23,7 +22,6 @@ async function Blocked() {
   return <BlockedUsers initial={users} />;
 }
 
-// Safety controls (after Behance's Blocked users). Reports are made from a person's profile or chat.
 export default function Page() {
   return (
     <div className="flex flex-col gap-6">

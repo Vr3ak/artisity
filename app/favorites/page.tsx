@@ -9,9 +9,6 @@ import { CARD_POST_COLUMNS, PostCard, postCard } from "@/components/post-card";
 
 export const metadata: Metadata = { title: "Favorites" };
 
-// Posts the viewer liked, most recently liked first. Unliking here leaves the card in place
-// (heart cleared) until the next visit, so a slip of the finger is easy to undo.
-// ponytail: newest 100 likes, no paging; add "load more" when someone outgrows it
 async function Favorites() {
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
@@ -24,7 +21,6 @@ async function Favorites() {
     .limit(100);
   if (error) throw error;
 
-  // A liked post can vanish (deleted) or lose its author (no longer an artist)
   const cards = likes.flatMap((l) => (l.post ? (postCard(l.post as never) ?? []) : []));
 
   if (cards.length === 0)

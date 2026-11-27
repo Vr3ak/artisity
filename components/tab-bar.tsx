@@ -14,7 +14,6 @@ export function Avatar({
   className?: string;
 }) {
   return url ? (
-    // Plain img: Google avatar hosts would need next/image remotePatterns config
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={url}
@@ -27,8 +26,6 @@ export function Avatar({
   );
 }
 
-// Gold count on a nav icon's corner (unread threads, requests waiting on you); its parent is `relative`.
-// The number is decorative: the link's own label carries it for screen readers.
 export function CountBadge({ count, className }: { count: number; className?: string }) {
   if (count <= 0) return null;
   return (
@@ -71,7 +68,6 @@ function Tab({
   );
 }
 
-// Below md the top bar's icons and account menu move here.
 export function TabBar({
   signedIn,
   role,

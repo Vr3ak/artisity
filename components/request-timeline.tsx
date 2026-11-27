@@ -1,8 +1,6 @@
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Fiverr's order tracker: where a commission stands in the status flow
-// (private.check_request_transition). Filled steps are done; the ringed one is what's happening now.
 const STEPS = [
   { key: "pending", label: "Sent" },
   { key: "accepted", label: "Accepted" },
@@ -11,8 +9,6 @@ const STEPS = [
 ];
 
 export function RequestTimeline({ status }: { status: string }) {
-  // Declined or cancelled requests stop after "Sent". The table keeps only the final status, so a
-  // request cancelled after acceptance shows the same way.
   const ended = status === "declined" || status === "cancelled";
   const reached = ended ? 0 : STEPS.findIndex((s) => s.key === status);
   const steps = ended
@@ -24,7 +20,6 @@ export function RequestTimeline({ status }: { status: string }) {
       {steps.map((step, i) => {
         const stop = ended && i === 1;
         const done = !stop && (i <= reached || status === "completed");
-        // The step being worked on: the one after the last reached (completed has none)
         const current = !ended && status !== "completed" && i === reached + 1;
         return (
           <li

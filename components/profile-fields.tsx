@@ -6,8 +6,6 @@ import { PrefixInput, SelectField } from "@/components/flow";
 import { Facebook, Instagram, Pencil, Send, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
-// Profile editing pieces shared by onboarding and /profile (layout after vgen.co).
-
 export const IMAGE_TYPES = "image/png,image/jpeg,image/webp,image/gif";
 
 export function useObjectUrl(file: File | null) {
@@ -21,7 +19,6 @@ export function useObjectUrl(file: File | null) {
   return url;
 }
 
-// Square preview of a picked file with a remove button, for multi-image pickers
 export function ImageTile({
   file,
   onRemove,
@@ -51,7 +48,6 @@ export function ImageTile({
 const roundButton =
   "flex size-11 items-center justify-center rounded-full bg-foreground text-background shadow-md hover:bg-foreground/90";
 
-// Cover banner with edit/remove buttons and an overlapping avatar. Bleeds to the edges of a FlowCard.
 export function ImagesEditor({
   avatarSrc,
   coverSrc,
@@ -132,8 +128,6 @@ export function ImagesEditor({
   );
 }
 
-// Handles as the DB stores them (see supabase/schemas/contact_methods.sql); pasted links on `host`
-// are trimmed to the handle by contactHandle
 export const CONTACTS = [
   {
     key: "telegram",
@@ -148,7 +142,6 @@ export const CONTACTS = [
     label: "Facebook",
     prefix: "facebook.com/",
     icon: Facebook,
-    // username, profile.php?id= (accounts without one), or an app share link
     re: /^([A-Za-z0-9.]{5,50}|profile\.php\?id=[0-9]{1,20}|share\/([a-z]\/)?[A-Za-z0-9]{1,30}|people\/[A-Za-z0-9._%-]{1,100}\/[0-9]{1,20})$/,
     host: /(^|\.)(facebook|fb)\.com$/i,
   },
@@ -168,7 +161,6 @@ export const EMPTY_CONTACTS: Contacts = {
   instagram: "",
 };
 
-// Typed values → contact_methods row (null for blanks); throws a readable error for a bad handle
 export function contactRow(contacts: Contacts) {
   return Object.fromEntries(
     CONTACTS.map(({ key, label, prefix, re, host }) => {
@@ -185,7 +177,6 @@ export function ContactFields({
   onChange,
 }: {
   contacts: Contacts;
-  // A state setter: updates build on the latest value, so a paste then blur can't undo each other
   onChange: React.Dispatch<React.SetStateAction<Contacts>>;
 }) {
   return (
@@ -203,7 +194,6 @@ export function ContactFields({
             const value = e.target.value;
             onChange((c) => ({ ...c, [key]: value }));
           }}
-          // A pasted profile link shows as just the username; typed links are trimmed on blur
           onPaste={(e) => {
             const pasted = e.clipboardData.getData("text").trim();
             const handle = contactHandle(pasted, host);
@@ -222,8 +212,6 @@ export type Price = { currency: Currency; min: string; max: string };
 export type Prices = Partial<Record<Category, Price>>;
 const priceFor = (prices: Prices, c: Category): Price => prices[c] ?? { currency: "USD", min: "", max: "" };
 
-// services rows for the picked categories that have a price; a category left blank stays unpriced
-// (no row; clients see "Ask for a quote"). Throws a readable error on a half-filled or bad range.
 export function buildServiceRows(artistId: string, categories: Category[], prices: Prices) {
   return categories.flatMap((c) => {
     const p = priceFor(prices, c);
@@ -236,7 +224,6 @@ export function buildServiceRows(artistId: string, categories: Category[], price
   });
 }
 
-// Category pills; with `prices`, also a price range per picked category (artist services)
 export function ServicesFields({
   categories,
   onCategories,

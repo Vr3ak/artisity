@@ -4,25 +4,17 @@ import { cn } from "@/lib/utils";
 import { ChevronDown, ChevronLeft, Eye, EyeOff } from "lucide-react";
 import { useId, useState } from "react";
 
-// Building blocks for the step-by-step sign-up and onboarding cards (layout after vgen.co):
-// a dark card, back chevron + step counter, a large heading, filled fields and pill buttons.
-
 export const fieldClass =
   "h-14 w-full rounded-xl border-0 bg-secondary px-4 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60";
 
 const pill =
   "inline-flex h-14 w-full items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-nav disabled:pointer-events-none disabled:opacity-40";
 export const pillClass = {
-  // Foreground-colored "Next" pill for intermediate steps
   next: `${pill} bg-foreground text-background hover:bg-foreground/90`,
-  // Gold pill for the step that commits
   final: `${pill} bg-primary text-primary-foreground hover:bg-primary/90`,
-  // Quiet pill for secondary actions ("Add link")
   quiet: `${pill} bg-secondary text-foreground hover:bg-accent`,
-  // Google/Facebook buttons inside a flow card (passed to OAuthButtons)
   oauth:
     "h-14 rounded-full border-0 bg-secondary text-base font-semibold shadow-none hover:bg-accent",
-  // Outline pill while the main action isn't available yet
   outline: `${pill} border border-input text-foreground hover:bg-secondary`,
 };
 
@@ -89,7 +81,6 @@ export function Field({
 }: {
   label: string;
   hint?: React.ReactNode;
-  // Receives the id to put on the control so the label points at it
   children: (id: string) => React.ReactNode;
 }) {
   const id = useId();
@@ -104,7 +95,6 @@ export function Field({
   );
 }
 
-// A filled field with a fixed prefix, e.g. "artisity.com/@" before a username
 export function PrefixInput({
   prefix,
   icon,
@@ -158,7 +148,6 @@ export function Switch({
   );
 }
 
-// Native select in the filled style, with a drawn chevron in place of the browser arrow
 export function SelectField({
   className,
   ...props
@@ -174,7 +163,6 @@ export function SelectField({
   );
 }
 
-// Filled password field with a show/hide toggle
 export function PasswordInput(
   props: Omit<React.ComponentProps<"input">, "type">,
 ) {

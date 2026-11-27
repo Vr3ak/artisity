@@ -1,4 +1,3 @@
--- One thread per (initiator, artist) pair. client_id is whoever started it; artist_id must be an artist.
 create table public.conversations (
   id uuid primary key default gen_random_uuid(),
   client_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
@@ -9,7 +8,6 @@ create table public.conversations (
   check (client_id <> artist_id)
 );
 
--- unique (client_id, artist_id) covers client_id lookups
 create index conversations_artist_id_idx on public.conversations (artist_id);
 
 alter table public.conversations enable row level security;
@@ -34,15 +32,12 @@ create table public.messages (
   conversation_id uuid not null references public.conversations (id) on delete cascade,
   sender_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
   body text not null default '' check (char_length(body) <= 2000),
-  -- Optional file in the private chat-attachments bucket, at <conversation_id>/<sender_id>/<uuid>.
-  -- attachment_type is the MIME type; the UI picks image/video/voice/file from it.
   attachment_path text check (split_part(attachment_path, '/', 1) = conversation_id::text),
   attachment_type text,
   attachment_name text,
   attachment_size integer,
   created_at timestamptz not null default now(),
   edited_at timestamptz,
-  -- Soft delete: the row stays (thread order, realtime UPDATE) but its content is wiped
   deleted_at timestamptz,
   check (deleted_at is not null or char_length(body) > 0 or attachment_path is not null)
 );
@@ -78,10 +73,8 @@ create policy "messages: update own" on public.messages
 
 revoke all on public.messages from anon, authenticated;
 grant select, insert on public.messages to authenticated;
--- Editing sets body, deleting sets deleted_at; private.guard_message_update does the rest
 grant update (body, deleted_at) on public.messages to authenticated;
 
--- Stamps edits, wipes content on delete, and freezes deleted messages.
 create function private.guard_message_update()
 returns trigger
 language plpgsql
@@ -112,7 +105,6 @@ create trigger on_message_updating
   before update on public.messages
   for each row execute function private.guard_message_update();
 
--- Users have no update grant on conversations, so the inbox sort key is maintained here.
 create function private.touch_conversation()
 returns trigger
 language plpgsql
@@ -131,5 +123,4 @@ create trigger on_message_inserted
   after insert on public.messages
   for each row execute function private.touch_conversation();
 
--- postgres_changes delivers inserts and updates (edits, deletes) to subscribers, filtered by the select policy above
 alter publication supabase_realtime add table public.messages;

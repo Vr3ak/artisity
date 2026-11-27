@@ -27,11 +27,9 @@ async function NewRequest({
     .eq("id", artistId)
     .eq("role", "artist")
     .maybeSingle();
-  // 22P02: id isn't a uuid
   if (error && error.code !== "22P02") throw error;
   if (!artist) notFound();
 
-  // Closed: say so up front (the requests insert policy would reject the send anyway)
   if (!artist.commissions_open)
     return (
       <div className="flex flex-col items-center gap-4 rounded-3xl bg-card p-8 text-center shadow-card sm:p-10">
@@ -48,7 +46,6 @@ async function NewRequest({
       </div>
     );
 
-  // Every service the artist offers: priced ones (services rows) plus any picked without a price yet
   const services = artist.services as PricedService[];
   const categories = [...new Set([...services.map((s) => s.category), ...(artist.categories as string[])])];
 

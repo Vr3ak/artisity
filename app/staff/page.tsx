@@ -25,7 +25,6 @@ async function Users() {
     .single();
   if (me?.role !== "admin") notFound();
 
-  // RLS "select own, artists, or staff" returns every row for admins
   const [{ data: users, error }, { data: reports, error: reportsError }] = await Promise.all([
     supabase
       .from("profiles")
@@ -42,7 +41,6 @@ async function Users() {
   if (error) throw error;
   if (reportsError) throw reportsError;
 
-  // Only artist profiles have a public page
   const person = (p: Person) => {
     if (!p) return "Deleted account";
     const label = p.display_name ?? p.username ?? "Unnamed";

@@ -11,8 +11,6 @@ const SECTIONS = [
   { href: "/settings/privacy", label: "Privacy & safety" },
 ];
 
-// Settings menu (after Fiverr/Behance): a swipeable underlined tab row on phones, like the profile
-// tabs, and a vertical list from md up
 export function SettingsNav() {
   const pathname = usePathname();
   return (
@@ -28,7 +26,6 @@ export function SettingsNav() {
             href={href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              // Underline only in the phone tab row; the md+ list uses filled pills instead
               "shrink-0 whitespace-nowrap font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:-mb-px max-md:border-b-2 max-md:pb-3 md:rounded-full md:px-4 md:py-2.5",
               on
                 ? "border-foreground text-foreground md:bg-secondary"

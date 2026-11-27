@@ -26,7 +26,6 @@ export type ProfileTab = "commissions" | "portfolio" | "reviews";
 export const parseTab = (tab?: string): ProfileTab =>
   tab === "portfolio" || tab === "reviews" ? tab : "commissions";
 
-// Reviewers stay anonymous: client profiles are private
 export const PROFILE_REVIEW_COLUMNS = "reviews!reviews_artist_id_fkey(id, rating, comment, category, created_at)";
 type ProfileReview = { id: string; rating: number; comment: string; category: string; created_at: string };
 
@@ -38,20 +37,15 @@ export type ProfileData = {
   cover_url: string | null;
   bio: string | null;
   location: string | null;
-  // Public for artists; clients' only reach their own page and request partners (RLS)
   contact_methods?: { telegram: string | null; facebook: string | null; instagram: string | null } | null;
   role: string | null;
-  // Artists only: false hides Request (the requests insert policy enforces it)
   commissions_open?: boolean;
   created_at?: string;
   business_name?: string | null;
   business_type?: string | null;
-  // Priced services; `categories` also lists the ones picked without a price yet
   services: Service[];
   categories?: string[];
-  // Newest first; only artists have posts
   posts?: { id: string; title: string; image_path: string; image_count: number }[];
-  // Newest first; only artists get reviews
   reviews?: ProfileReview[];
 };
 
@@ -62,7 +56,6 @@ const circleClass =
 
 const CONTACT_ICONS = { telegram: Send, facebook: Facebook, instagram: Instagram };
 
-// Every service the artist offers, with its price once set (onboarding picks them unpriced)
 function offers(artist: ProfileData) {
   const priced = new Map(artist.services.map((s) => [s.category, s]));
   return [...new Set([...artist.services.map((s) => s.category), ...(artist.categories ?? [])])].map(
@@ -70,9 +63,6 @@ function offers(artist: ProfileData) {
   );
 }
 
-// The owner's "Finish your profile" card (VGen's Getting Started, Contra's checklist), worked out
-// from the profile itself so onboarding's skipped cards aren't forgotten. Gone once all are done.
-// ponytail: four derived checks; move them into lib/utils.ts with a test if more are added.
 function SetupChecklist({ artist }: { artist: ProfileData }) {
   const tasks = [
     { done: !!artist.avatar_url, label: "Add a profile photo", href: "/settings/profile" },
@@ -133,9 +123,6 @@ function SetupChecklist({ artist }: { artist: ProfileData }) {
   );
 }
 
-// Profile page after vgen.co: full-bleed cover, a sticky left column (avatar, name, @handle,
-// actions, bio, links) and tabbed content on the right. Shared by the public artist page and
-// the owner's own /profile, which swaps the visitor actions for "Edit profile".
 export function ProfileView({
   profile: artist,
   tab,
@@ -145,7 +132,6 @@ export function ProfileView({
   profile: ProfileData;
   tab: ProfileTab;
   viewerId: string | undefined;
-  // The viewer has blocked this profile
   blocked?: boolean;
 }) {
   const id = artist.id;
@@ -189,7 +175,6 @@ export function ProfileView({
             {artist.username && (
               <p className="text-sm text-muted-foreground">@{artist.username}</p>
             )}
-            {/* Commission status, after VGen's comm status and Dribbble's "Available for work" */}
             {isArtist && (
               <p className="mt-2 flex items-center gap-2 text-sm font-semibold">
                 <span aria-hidden className={`size-2.5 rounded-full ${open ? "bg-primary" : "bg-muted-foreground"}`} />
@@ -243,7 +228,6 @@ export function ProfileView({
             ) : (
               <>
                 {open ? (
-                  // Its own full-width row (VGen): the 18rem column can't fit it beside up to three round buttons
                   <Link
                     href={requestHref()}
                     className={`${pillClass} basis-full bg-foreground text-background hover:bg-foreground/90`}
@@ -277,7 +261,6 @@ export function ProfileView({
                 )}
               </>
             )}
-            {/* Client profiles are private, so only artist profiles have a link worth sharing */}
             {isArtist && !blocked && (
               <ShareButton title={name} path={profileHref({ id, username: artist.username })} className={circleClass} />
             )}
@@ -403,7 +386,6 @@ export function ProfileView({
                         <h2 className="text-2xl font-bold tracking-tight">
                           {categoryLabel(s.category)}
                         </h2>
-                        {/* Prices carry the gold: it's what clients compare across artists */}
                         <p className="text-lg tabular-nums text-muted-foreground">
                           {s.price ? (
                             <>

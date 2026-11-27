@@ -4,10 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// A file in public/banners/ with the poster's text spelled out in `alt`
 export type BannerSlide = { image: string; alt: string };
 
-// Home hero: rotating event banners, centred with the neighbours peeking in
 export function BannerCarousel({ slides }: { slides: BannerSlide[] }) {
   const track = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);

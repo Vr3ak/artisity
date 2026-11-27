@@ -1,6 +1,5 @@
 import { ThemeSettings } from "@/components/account-settings";
 
-// Device-level choices; the theme lives in this browser's localStorage (lib/theme.ts)
 export default function Page() {
   return (
     <div className="flex flex-col gap-6">

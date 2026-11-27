@@ -23,8 +23,6 @@ export const THEMES = [
   { value: "system", label: "System", Icon: Monitor },
 ];
 
-// Account menu. The caller supplies the trigger (a <button>): the top bar's
-// avatar pill on desktop, the Account tab on mobile.
 export function NavMenu({
   signedIn,
   role,
@@ -34,7 +32,6 @@ export function NavMenu({
 }: {
   signedIn: boolean;
   role: string | null;
-  // Requests waiting on the viewer, shown beside the Requests item
   requests?: number;
   trigger: React.ReactNode;
   side?: "top" | "bottom";
@@ -43,15 +40,12 @@ export function NavMenu({
 
   const [loggingOut, setLoggingOut] = useState(false);
   const logout = async (e: Event) => {
-    // Keep the menu open to show progress; the full load below replaces the page
     e.preventDefault();
     setLoggingOut(true);
     await createClient().auth.signOut();
-    // Full load: a soft push would open the login modal over a page that now redirects
     window.location.assign("/auth/login");
   };
 
-  // Segmented Light/Dark/System control; preventDefault keeps the menu open
   const themeItem = (
     <>
       <DropdownMenuLabel className="pb-1 text-xs font-medium text-muted-foreground">

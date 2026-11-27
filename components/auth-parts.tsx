@@ -1,5 +1,3 @@
-// Shared bits of the auth cards.
-
 export const MIN_PASSWORD = 8;
 
 export function AuthDivider() {
@@ -12,7 +10,6 @@ export function AuthDivider() {
   );
 }
 
-// --destructive is 5.2:1 on the background; role=alert announces it.
 export function FormError({ message }: { message: string | null }) {
   if (!message) return null;
   return (

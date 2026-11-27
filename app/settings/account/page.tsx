@@ -27,7 +27,6 @@ async function Account() {
   );
 }
 
-// Sign-in details and the account itself (after Fiverr's Account security and Behance's Account)
 export default function Page() {
   return (
     <div className="flex flex-col gap-6">

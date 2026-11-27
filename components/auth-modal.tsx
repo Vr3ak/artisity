@@ -4,13 +4,9 @@ import { X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef } from "react";
 
-// Lets a form inside the modal close it and refresh the page underneath
-// (so the server-rendered header shows the signed-in user).
 const AuthModalContext = createContext<{ close: () => void } | null>(null);
 export const useAuthModal = () => useContext(AuthModalContext);
 
-// Login/sign-up over the current page. Rendered by the intercepting routes in
-// app/@modal; a hard visit to /auth/* still gets the full page.
 export function AuthModal({
   path,
   label,
@@ -21,8 +17,6 @@ export function AuthModal({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  // A parallel slot keeps its last content on soft navigation elsewhere
-  // (e.g. sign-up pushing /onboarding), so only show on our own path.
   const open = usePathname() === path;
   const dialog = useRef<HTMLDialogElement>(null);
   const refreshOnClose = useRef(false);
@@ -50,9 +44,7 @@ export function AuthModal({
       <dialog
         ref={dialog}
         aria-label={label}
-        // Esc fires close; leaving the route is the close
         onClose={() => router.back()}
-        // A click on the scrim (the dialog itself, outside the card) dismisses
         onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
         className="fixed inset-0 m-0 size-full max-h-none max-w-none flex-col overflow-y-auto border-0 bg-scrim p-4 text-foreground animate-in fade-in-0 backdrop:bg-transparent open:flex motion-reduce:animate-none sm:p-6"
       >

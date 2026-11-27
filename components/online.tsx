@@ -4,9 +4,6 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
 
-// "Active now", after LinkedIn: a signed-in tab with the site open counts as online. Every tab joins
-// the private Presence channel `online` (policies in supabase/schemas/realtime.sql), keyed by user id.
-// ponytail: online/offline only; store a last_seen_at if "Active 2h ago" is wanted
 let online = new Set<string>()
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
@@ -15,7 +12,6 @@ const subscribe = (l: () => void) => {
   return () => listeners.delete(l)
 }
 
-// Mounted once, in TopNav, for signed-in users
 export function Presence({ userId }: { userId: string }) {
   useEffect(() => {
     const supabase = createClient()
@@ -41,7 +37,6 @@ export function useOnline(userId: string) {
   return useSyncExternalStore(subscribe, () => online.has(userId), () => false)
 }
 
-// Green dot for an avatar's corner; the avatar's wrapper must be `relative`
 export function OnlineDot({ userId, className }: { userId: string; className?: string }) {
   if (!useOnline(userId)) return null
   return (

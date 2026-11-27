@@ -4,9 +4,6 @@ import { cn } from "@/lib/utils";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, useState } from "react";
 
-// Swipeable (scroll-snap) images for a post card, with prev/next arrows on hover and a 1/n badge.
-// Cards are links, so the arrows are aria-hidden spans, not buttons (no buttons inside <a>);
-// keyboard users open the post, which shows every image.
 export function ImageCarousel({
   images,
   alt,
@@ -21,7 +18,7 @@ export function ImageCarousel({
   const many = images.length > 1;
 
   const go = (e: React.MouseEvent, dir: 1 | -1) => {
-    e.preventDefault(); // stays on the card instead of following the link
+    e.preventDefault();
     const el = ref.current!;
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
     el.scrollBy({ left: dir * el.clientWidth, behavior: smooth ? "smooth" : "auto" });

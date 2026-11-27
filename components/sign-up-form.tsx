@@ -17,9 +17,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-// Mirrors otp_length in supabase/config.toml
 const CODE_LENGTH = 6;
-// Hosted Supabase allows one code email per 60s per address
 const RESEND_SECONDS = 60;
 
 const inlineBox =
@@ -31,9 +29,6 @@ const inlineButton =
 
 type Step = "choose" | "account" | "password";
 
-// Sign-up after vgen.co: pick a method, then (email) 1/2 username + email verified by a
-// one-time code, 2/2 password + "I'm an artist". Verifying the code signs the user in, so
-// step 1 can save the username under RLS and step 2 can set the password on the session.
 export function SignUpForm() {
   const [step, setStep] = useState<Step>("choose");
   const [username, setUsername] = useState("");
@@ -61,7 +56,6 @@ export function SignUpForm() {
   const go = (next: Step) => {
     setError(null);
     setStep(next);
-    // Steps swap in place, so move focus to the new heading for keyboard and screen-reader users
     setTimeout(() => heading.current?.focus());
   };
 
@@ -168,7 +162,6 @@ export function SignUpForm() {
           <Link
             href="/auth/login"
             replace
-            // Keeps ?next= (read on click: rendering it would need useSearchParams and a Suspense boundary)
             onClick={(e) => {
               e.preventDefault();
               router.replace(carryNext("/auth/login", location.search));

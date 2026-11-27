@@ -1,9 +1,3 @@
-// Test data for the LOCAL stack only: artists, a client, services and posts with images.
-// Run: npm run seed:local   (re-running replaces the previous seed users)
-//
-// This is deliberately not in supabase/seed.sql: that file also runs on hosted preview
-// branches and `db push --include-seed`. This script refuses any non-local Supabase URL.
-// Seed users have @seed.test emails; they all share PASSWORD below.
 import { createClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -78,7 +72,6 @@ const check = (res) => {
   return res.data;
 };
 
-// picsum.photos placeholder images, seeded so every run gets the same picture per path
 async function upload(path, seed, w, h) {
   const res = await fetch(`https://picsum.photos/seed/${seed}/${w}/${h}.jpg`);
   if (!res.ok) throw new Error(`picsum ${res.status} for ${seed}`);
@@ -91,7 +84,7 @@ async function removeOldSeed() {
     const posts = check(await db.storage.from(BUCKET).list(`${u.id}/posts`, { limit: 1000 }));
     const paths = [`${u.id}/avatar`, `${u.id}/cover`, ...posts.map((f) => `${u.id}/posts/${f.name}`)];
     check(await db.storage.from(BUCKET).remove(paths));
-    check(await db.auth.admin.deleteUser(u.id)); // profiles, services, posts cascade
+    check(await db.auth.admin.deleteUser(u.id));
   }
 }
 
@@ -133,14 +126,12 @@ for (const [i, a] of ARTISTS.entries()) {
   for (const [j, [title, category, count]] of a.posts.entries()) {
     const postId = crypto.randomUUID();
     const path = `${id}/posts/${postId}`;
-    // Mixed shapes so the masonry feed has something to balance
     const [w, h] = SHAPES[(i * 3 + j) % SHAPES.length];
     for (let n = 0; n < count; n++) await upload(n ? `${path}-${n}` : path, `${postId}-${n}`, w, h);
     check(
       await db.from("posts").insert({
         id: postId, artist_id: id, image_path: path, image_count: count, title, category,
         caption: `Seed post for local testing (${count} image${count > 1 ? "s" : ""}).`,
-        // Interleaved by artist, one post every ~14 hours going back
         created_at: new Date(Date.now() - ((j * ARTISTS.length + i) * 0.6 * day + 2 * 3600000)).toISOString(),
       }),
     );

@@ -1,9 +1,6 @@
--- Contact handles. Artists' are public (shown on their profile); clients' are visible only to
--- the owner and to people they share a commission request with.
 create table public.contact_methods (
   user_id uuid primary key default auth.uid() references public.profiles (id) on delete cascade,
   telegram text check (telegram ~ '^[A-Za-z0-9_]{5,32}$'),
-  -- username, profile.php?id= (accounts without one), or an app share link; mirrors CONTACTS in components/profile-fields.tsx
   facebook text check (facebook ~ '^([A-Za-z0-9.]{5,50}|profile\.php\?id=[0-9]{1,20}|share/([a-z]/)?[A-Za-z0-9]{1,30}|people/[A-Za-z0-9._%-]{1,100}/[0-9]{1,20})$'),
   instagram text check (instagram ~ '^[A-Za-z0-9._]{1,30}$')
 );
@@ -21,9 +18,6 @@ create policy "contact_methods: select own or request partner" on public.contact
     )
   );
 
--- anon sees only artist profiles, so this subquery is limited to artists for both roles.
--- ponytail: separate from the policy above (advisor warns) because anon can't read requests;
--- fine at one row per user
 create policy "contact_methods: select artist" on public.contact_methods
   for select to anon, authenticated
   using (exists (select 1 from public.profiles p where p.id = contact_methods.user_id and p.role = 'artist'));

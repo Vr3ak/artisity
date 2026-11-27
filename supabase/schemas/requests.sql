@@ -2,7 +2,6 @@ create type public.request_status as enum (
   'pending', 'accepted', 'declined', 'cancelled', 'delivered', 'completed'
 );
 
--- A commission request from a client to an artist. Only status changes after creation.
 create table public.requests (
   id uuid primary key default gen_random_uuid(),
   client_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
@@ -36,7 +35,6 @@ create policy "requests: insert own" on public.requests
     and not private.is_blocked(client_id, artist_id)
   );
 
--- Which transitions each side may make is enforced by private.check_request_transition.
 create policy "requests: update participant" on public.requests
   for update to authenticated
   using ((select auth.uid()) in (client_id, artist_id))

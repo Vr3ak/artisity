@@ -12,7 +12,6 @@ import { isCategory } from "@/lib/options";
 
 type Search = Promise<{ category?: string }>;
 
-// Clicking a service filters the feed to posts tagged with it (`?category=`)
 async function Posts({ searchParams }: { searchParams: Search }) {
   const { category: raw } = await searchParams;
   const category = isCategory(raw) ? raw : undefined;
@@ -39,7 +38,6 @@ async function Posts({ searchParams }: { searchParams: Search }) {
     : { data: [], error: null };
   if (likesError) throw likesError;
 
-  // A full page means there may be more; HomeFeed loads the rest older than this
   const cursor = posts.length === FEED_PAGE ? posts[posts.length - 1].created_at : null;
   return (
     <HomeFeed cards={feed} liked={likes.map((l) => l.post_id)} viewerId={viewerId} category={category} cursor={cursor} />
@@ -79,7 +77,6 @@ export default function Home({ searchParams }: { searchParams: Search }) {
           <h1 className="text-left text-3xl font-bold tracking-tight sm:text-5xl">
             Embrace HUMAN Creativity
           </h1>
-          {/* NavSearch (components/nav-search.tsx) docks a compact copy into the nav once this scrolls away */}
           <form
             id="home-search"
             action="/artists"
@@ -95,7 +92,6 @@ export default function Home({ searchParams }: { searchParams: Search }) {
               className="h-12 rounded-full pl-12 text-base"
             />
           </form>
-          {/* HomeFeed docks a one-row copy of these into its sticky bar once this scrolls away */}
           <div id="home-services" className="flex flex-col gap-4 pt-4">
             <h2 className="text-xl font-bold tracking-tight sm:text-2xl">
               Commission services
@@ -106,7 +102,6 @@ export default function Home({ searchParams }: { searchParams: Search }) {
           </div>
         </section>
 
-        {/* No gap: HomeFeed's sticky bar is the first child and brings its own height */}
         <section className="flex flex-col">
           <Suspense fallback={<HomeFeedSkeleton />}>
             <Posts searchParams={searchParams} />

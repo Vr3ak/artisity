@@ -17,8 +17,6 @@ async function InboxLoader() {
   const user = data?.claims;
   if (!user) redirect("/auth/login");
 
-  // RLS returns only the viewer's threads. Each comes with its newest message and the viewer's own
-  // read receipt, for the preview and the unread mark.
   const { data: conversations, error } = await supabase
     .from("conversations")
     .select(
@@ -46,12 +44,8 @@ async function InboxLoader() {
   return <Inbox userId={user.sub} items={items} />;
 }
 
-// Messaging after LinkedIn: conversation list on the left, the open chat on the right. Below md it's one
-// pane at a time: the list on /messages, the chat once one is open (its page marks itself data-chat, and
-// :has() hides the list; CSS because usePathname here would need its own Suspense under cacheComponents).
 export default function MessagesLayout({ children }: { children: React.ReactNode }) {
   return (
-    // Full height between the 4rem top bar and, below md, the 4rem tab bar
     <main className="mx-auto flex h-[calc(100dvh-8rem-env(safe-area-inset-bottom))] w-full max-w-6xl md:h-[calc(100dvh-4rem)] md:px-4 md:pb-4">
       <div className="group/messages flex min-h-0 flex-1 overflow-hidden md:rounded-2xl md:border">
         <aside

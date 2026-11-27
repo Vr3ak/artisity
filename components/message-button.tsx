@@ -7,7 +7,6 @@ import { Loader2, MessageCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-// Round chat button (vgen.co style) that opens or creates the conversation with this artist
 export function MessageButton({
   userId,
   artistId,

@@ -14,7 +14,6 @@ async function EditPost({ params }: { params: Promise<{ id: string }> }) {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
-  // The proxy lets /posts* through signed out, so send them back here after logging in
   if (!user) redirect(loginHref(`/posts/${id}/edit`));
 
   const [{ data: post, error }, { data: me }] = await Promise.all([
@@ -23,10 +22,8 @@ async function EditPost({ params }: { params: Promise<{ id: string }> }) {
       .select("id, artist_id, title, caption, category, image_path, image_count")
       .eq("id", id)
       .maybeSingle(),
-    // Every picked service, priced or not
     supabase.from("profiles").select("categories").eq("id", user.sub).maybeSingle(),
   ]);
-  // 22P02: id isn't a uuid
   if (error && error.code !== "22P02") throw error;
   if (!post || post.artist_id !== user.sub) notFound();
 

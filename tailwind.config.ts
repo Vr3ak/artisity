@@ -2,7 +2,6 @@ import type { Config } from "tailwindcss";
 
 export default {
   darkMode: ["class"],
-  // Touch devices keep hover styles stuck after a tap
   future: { hoverOnlyWhenSupported: true },
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -17,7 +16,6 @@ export default {
         nav: "hsl(var(--nav))",
         scrim: "hsl(var(--scrim))",
         online: "hsl(var(--online))",
-        // Brand palette for accents outside the semantic tokens
         brand: {
           cream: "#F9E6A8",
           gold: "#F2A900",
@@ -66,11 +64,8 @@ export default {
         },
       },
       boxShadow: {
-        // Raised flow cards and the sticky save bar; color follows the theme
         float: "0 24px 60px -20px hsl(var(--shadow))",
-        // Cards on the page: a lit top edge, a contact shadow and a soft drop below
         card: "inset 0 1px 0 0 hsl(var(--highlight)), 0 1px 2px 0 hsl(var(--shadow-soft)), 0 12px 28px -16px hsl(var(--shadow))",
-        // The same card lifted, for hover on links
         raised: "inset 0 1px 0 0 hsl(var(--highlight)), 0 2px 6px 0 hsl(var(--shadow-soft)), 0 22px 44px -18px hsl(var(--shadow))",
       },
       borderRadius: {

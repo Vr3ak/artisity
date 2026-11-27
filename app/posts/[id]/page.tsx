@@ -34,9 +34,7 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
     )
     .eq("id", id)
     .maybeSingle();
-  // 22P02: id isn't a uuid
   if (error && error.code !== "22P02") throw error;
-  // No artist: the poster stopped being an artist, so RLS hides their profile
   if (!post?.artist) notFound();
 
   const artist = post.artist as unknown as Artist;
@@ -51,7 +49,6 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
   const requestPath = `/requests/new?artist=${artist.id}${post.category ? `&category=${post.category}` : ""}`;
   const requestHref = viewerId ? requestPath : loginHref(requestPath);
 
-  // Each image opens the full-screen viewer (components/lightbox.tsx) at its own index
   const image = (i: number) => (
     <button
       key={imagePaths[i]}
@@ -71,12 +68,9 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
   );
 
   return (
-    // Phones: cover, then the details (so Request is one scroll away, not past every image), then the
-    // rest. md+: images stacked on the left, details sticky on the right across both image rows.
     <>
     <article className="grid gap-6 md:grid-cols-[3fr_2fr] md:gap-x-12 md:gap-y-3">
       <Lightbox images={imagePaths.map(profileImageUrl)} alt={post.title} />
-      {/* ponytail: images stacked like a Behance project; add a carousel if long posts feel heavy */}
       {image(0)}
       {imagePaths.length > 1 && (
         <div className="flex flex-col gap-3 max-md:order-last md:col-start-1 md:row-start-2">
@@ -110,8 +104,6 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
 
         {post.caption && <p className="whitespace-pre-line leading-relaxed">{post.caption}</p>}
 
-        {/* Phones: pinned above the tab bar (Fiverr's sticky order bar), so Request stays in reach
-            while scrolling through the images. md+: in place, inside the sticky column. */}
         <div className="flex flex-wrap items-center gap-2 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:z-10 max-md:flex-nowrap max-md:border-t max-md:bg-nav max-md:px-4 max-md:py-3">
           {isOwn ? (
             <>
@@ -168,7 +160,6 @@ async function Post({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-// Behance/Dribbble's "More from this artist": keeps a visitor browsing the same hand after one piece
 async function MoreFromArtist({ artist, postId, viewerId }: { artist: Artist; postId: string; viewerId: string | undefined }) {
   const supabase = await createClient();
   const { data: posts, error } = await supabase
@@ -206,7 +197,6 @@ async function MoreFromArtist({ artist, postId, viewerId }: { artist: Artist; po
   );
 }
 
-// Link previews (Telegram, Facebook): the post's title, artist, caption and cover image
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const supabase = await createClient();
@@ -230,7 +220,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
-    // Phones: extra bottom room for the pinned action bar
     <main className="mx-auto w-full max-w-6xl px-4 pb-36 pt-6 md:px-6 md:pb-16 md:pt-10">
       <Suspense fallback={<Loading />}>
         <Post params={params} />

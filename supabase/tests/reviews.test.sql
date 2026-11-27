@@ -1,9 +1,7 @@
--- npx supabase test db --local
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(10);
 
--- artist (a), client (b) with a completed and a pending request, stranger (c)
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
   ('00000000-0000-0000-0000-00000000000b', 'b@test.local'),
@@ -58,7 +56,6 @@ $$, '42501', null, 'artists cannot review themselves');
 set local role anon;
 select is((select comment from public.reviews), 'Lovely', 'anyone can read reviews');
 
--- The review outlives the client's account
 reset role;
 delete from auth.users where id = '00000000-0000-0000-0000-00000000000b';
 select is((select count(*) from public.reviews where client_id is null and request_id is null), 1::bigint, 'review kept when the client deletes their account');

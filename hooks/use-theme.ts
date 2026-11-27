@@ -3,7 +3,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { type Theme } from "@/lib/theme";
 
-// Light/Dark/System choice in localStorage "theme"; THEME_SCRIPT (lib/theme.ts) applies it to <html>.
 const listeners = new Set<() => void>();
 
 function read(): Theme {

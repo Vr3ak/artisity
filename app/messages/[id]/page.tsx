@@ -21,7 +21,6 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
   const chat = await loadChat(supabase, id);
   if (!chat) notFound();
   const other = chat.people.find((p) => p.id !== user.sub)!;
-  // RLS returns only the viewer's own blocks
   const { data: block } = await supabase
     .from("blocks")
     .select("blocked_id")
@@ -77,10 +76,8 @@ async function Chat({ params }: { params: Promise<{ id: string }> }) {
   );
 }
 
-// The right pane of app/messages/layout.tsx, which sets the height
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
-    // data-chat: on phones the layout hides the conversation list while this is open
     <div data-chat className="flex min-h-0 flex-1 flex-col">
       <Suspense fallback={<Loading />}>
         <Chat params={params} />

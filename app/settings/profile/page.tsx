@@ -26,7 +26,6 @@ async function Profile() {
       .maybeSingle(),
   ]);
   if (error) throw error;
-  // No row: the account is gone (deleted elsewhere) but this browser's token hasn't expired
   if (!profile) redirect("/auth/login");
   if (!profile.role) redirect("/onboarding");
 
@@ -55,7 +54,6 @@ async function Profile() {
   );
 }
 
-// What others see: the editor that used to live at /profile/edit (which now redirects here)
 export default function Page() {
   return (
     <div className="flex flex-col gap-6">

@@ -22,14 +22,11 @@ async function ArtistGrid({
   const supabase = await createClient();
   let query = supabase
     .from("profiles")
-    // !inner: only artists with at least one post are listed (their profile link still works)
     .select("id, username, display_name, avatar_url, location, categories, services(price_min, currency), reviews!reviews_artist_id_fkey(rating), posts!posts_artist_id_fkey!inner(id), commissions_open")
     .eq("role", "artist")
     .limit(1, { referencedTable: "posts" })
-    // Open for commissions first, then newest
     .order("commissions_open", { ascending: false })
     .order("created_at", { ascending: false });
-  // ponytail: no pagination; add .range() once there are more than a few hundred artists
   if (CATEGORIES.some((c) => c.value === category)) {
     query = query.contains("categories", [category]);
   }
@@ -57,7 +54,6 @@ async function ArtistGrid({
           </p>
           {(q || category) && (
             <Link
-              // Clearing the search keeps the category, and vice versa
               href={q && category ? `/artists?category=${category}` : "/artists"}
               className="inline-flex h-10 items-center rounded-full bg-foreground px-5 text-sm font-semibold text-background hover:bg-foreground/90"
             >
@@ -68,7 +64,6 @@ async function ArtistGrid({
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {artists.map((a) => {
-            // ponytail: "from" price uses the first service; mixed USD/KHR isn't comparable without FX rates
             const from = (a.services as Service[])[0];
             return (
               <li key={a.id}>
@@ -91,7 +86,6 @@ async function ArtistGrid({
                           <span className="truncate">{a.location}</span>
                         </p>
                       )}
-                      {/* ponytail: averages every review in JS; move to a stored or SQL aggregate at a few thousand reviews */}
                       {(a.reviews as unknown[]).length > 0 && (
                         <RatingSummary reviews={a.reviews as { rating: number }[]} className="text-sm" />
                       )}

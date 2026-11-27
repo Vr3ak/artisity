@@ -8,10 +8,8 @@ import { type Provider } from "@supabase/supabase-js";
 import Script from "next/script";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// Same OAuth client id as Supabase's Google provider (public, not a secret)
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-// The slice of Google Identity Services (accounts.google.com/gsi/client) used here
 declare global {
   interface Window {
     google?: {
@@ -35,9 +33,6 @@ async function sha256Hex(text: string) {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-// Google's own button (Google Identity Services). It runs on our origin, so the account
-// chooser says "to continue to artisity.co" instead of the Supabase project domain. Its ID
-// token signs in with Supabase directly, so /auth/callback isn't involved.
 function GoogleButton({
   next,
   verb,
@@ -47,20 +42,17 @@ function GoogleButton({
   next: string;
   verb: string;
   onError: (message: string | null) => void;
-  // GIS couldn't start (script blocked, or no crypto outside a secure context); use the redirect flow
   onUnavailable: () => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
   const [signingIn, setSigningIn] = useState(false);
 
-  // renderButton takes a fixed pixel width, so it's redrawn whenever the container's width changes
   const draw = useCallback(
     (width: number) => {
       const el = container.current;
       const gsi = window.google?.accounts.id;
       if (!el || !gsi || !initialized.current || width === 0) return;
-      // ponytail: theme is read per draw; switching theme alone doesn't redraw the button
       gsi.renderButton(el, {
         type: "standard",
         theme: document.documentElement.classList.contains("dark") ? "filled_black" : "outline",
@@ -68,7 +60,7 @@ function GoogleButton({
         shape: "pill",
         text: verb.startsWith("Sign up") ? "signup_with" : verb.startsWith("Log in") ? "signin_with" : "continue_with",
         logo_alignment: "center",
-        width: Math.min(width, 400), // GIS max
+        width: Math.min(width, 400),
       });
     },
     [verb],
@@ -77,8 +69,6 @@ function GoogleButton({
   const setup = useCallback(async () => {
     const gsi = window.google?.accounts.id;
     if (!gsi || !GOOGLE_CLIENT_ID) throw new Error("Google Identity Services didn't load");
-    // Google puts the hash in the ID token; Supabase checks it against the raw nonce.
-    // Both calls throw outside a secure context (HTTPS or localhost).
     const nonce = crypto.randomUUID();
     gsi.initialize({
       client_id: GOOGLE_CLIENT_ID,
@@ -96,7 +86,6 @@ function GoogleButton({
           setSigningIn(false);
           return onError(error.message);
         }
-        // Full load, like the redirect flow: the server-rendered header needs the new session
         window.location.assign(carryNext(next, location.search));
       },
     });
@@ -104,14 +93,13 @@ function GoogleButton({
     draw(Math.round(container.current?.clientWidth ?? 0));
   }, [next, onError, draw]);
 
-  // Covers every width change: a closed <dialog> (0 until it opens), window resizes, phone rotation
   useEffect(() => {
     const el = container.current;
     if (!el) return;
     let last = -1;
     const observer = new ResizeObserver(([entry]) => {
       const width = Math.round(entry.contentRect.width);
-      if (width === last) return; // the button's own height changes don't need a redraw
+      if (width === last) return;
       last = width;
       draw(width);
     });
@@ -126,9 +114,6 @@ function GoogleButton({
         onReady={() => void setup().catch(onUnavailable)}
         onError={onUnavailable}
       />
-      {/* min-h reserves the button's height so the card doesn't jump when it renders.
-          color-scheme light matches Google's iframe; on our dark root a mismatch makes
-          Chrome paint the iframe an opaque white box. */}
       <div ref={container} className="flex min-h-11 w-full justify-center [color-scheme:light]" />
       {signingIn && (
         <p role="status" className="text-center text-sm text-muted-foreground">
@@ -193,7 +178,6 @@ export function OAuthButtons({
     setPending(provider);
     setError(null);
 
-    // On success the browser navigates to the provider, so only errors land here
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
@@ -216,7 +200,6 @@ export function OAuthButtons({
           onUnavailable={() => setGisUnavailable(true)}
         />
       ) : (
-        // Redirect flow through Supabase: no client id configured (e.g. local dev), or GIS failed to start
         <Button
           type="button"
           variant="outline"
@@ -229,7 +212,6 @@ export function OAuthButtons({
         </Button>
       )}
       {showFacebook && (
-        // ponytail: placeholder until the Facebook provider is configured in Supabase
         <Button
           type="button"
           variant="outline"

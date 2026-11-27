@@ -15,15 +15,12 @@ interface RealtimeChatProps {
   userId: string
   partnerName: string
   partnerAvatar?: string | null
-  // The partner's conversation_reads.last_read_id, for the "Seen" avatar
   partnerReadId?: number | null
   messages?: ChatMessage[]
-  // The viewer has blocked the partner: the composer becomes a notice
   blocked?: boolean
 }
 
 const MAX_RECORDING_S = 300
-// Safari records mp4; Chrome and Firefox record webm/opus
 const RECORDER_TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm']
 
 const iconButton =
@@ -43,16 +40,6 @@ function dayLabel(iso: string) {
   })
 }
 
-/**
- * Realtime chat for one conversation: text, attachments, voice notes, edit/delete, typing indicator
- * @param conversationId - public.conversations id
- * @param userId - the viewer's id, to align their own messages
- * @param partnerName - the other participant's display name
- * @param partnerAvatar - their avatar URL, shown small under the last message they've seen
- * @param partnerReadId - how far they've read, from conversation_reads
- * @param messages - messages already loaded from the database
- * @param blocked - the viewer has blocked the partner
- */
 export const RealtimeChat = ({
   conversationId,
   userId,
@@ -69,7 +56,6 @@ export const RealtimeChat = ({
     initialMessages,
     initialPartnerReadId,
   })
-  // LinkedIn-style receipt: the partner's avatar under the newest of the viewer's messages they've seen
   const seenId = partnerReadId
     ? messages.findLast((m) => m.sender_id === userId && m.id <= partnerReadId)?.id
     : undefined
@@ -80,12 +66,12 @@ export const RealtimeChat = ({
   const [confirmDelete, setConfirmDelete] = useState<ChatMessage | null>(null)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [recordingFor, setRecordingFor] = useState<number | null>(null) // seconds elapsed, null when idle
+  const [recordingFor, setRecordingFor] = useState<number | null>(null)
 
   const textarea = useRef<HTMLTextAreaElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const recorder = useRef<{ rec: MediaRecorder; cancelled: boolean } | null>(null)
-  const stick = useRef(true) // follow new messages only while the viewer is at the bottom
+  const stick = useRef(true)
   const firstScroll = useRef(true)
 
   const last = messages.at(-1)
@@ -128,7 +114,6 @@ export const RealtimeChat = ({
     if (sending) return
 
     if (editing) {
-      // Clearing a text-only message would empty it; that's what Delete is for
       if (body === editing.body || (!body && !editing.attachment_path)) return cancelEdit()
       setSending(true)
       try {
@@ -192,7 +177,6 @@ export const RealtimeChat = ({
     recorder.current.rec.stop()
   }
 
-  // Recording clock; stops itself at the cap
   useEffect(() => {
     if (recordingFor === null) return
     if (recordingFor >= MAX_RECORDING_S) return stopRecording(false)
@@ -200,7 +184,6 @@ export const RealtimeChat = ({
     return () => clearTimeout(t)
   }, [recordingFor])
 
-  // Leaving the page mid-recording discards it and frees the mic
   useEffect(() => () => stopRecording(true), [])
 
   const canSend = editing ? true : !!text.trim() || !!file
@@ -226,7 +209,6 @@ export const RealtimeChat = ({
           const prev = messages[i - 1]
           const next = messages[i + 1]
           const newDay = !prev || new Date(prev.created_at).toDateString() !== new Date(message.created_at).toDateString()
-          // A sender's run breaks on a new day or after a 5-minute gap
           const joins = (a?: ChatMessage, b?: ChatMessage) =>
             !!a &&
             !!b &&
@@ -356,7 +338,6 @@ export const RealtimeChat = ({
               }}
               onBlur={() => setTyping(false)}
               onKeyDown={(e) => {
-                // Enter sends, Shift+Enter breaks the line; isComposing keeps Khmer/IME input intact
                 if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault()
                   handleSubmit()

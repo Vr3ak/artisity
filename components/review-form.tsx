@@ -12,7 +12,6 @@ const LABELS = ["Poor", "Fair", "Good", "Great", "Excellent"];
 
 export type Review = { id: string; rating: number; comment: string };
 
-// The client's rating of a completed request. Stars are radio inputs, so arrow keys work.
 export function ReviewForm({
   requestId,
   artistId,

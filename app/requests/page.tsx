@@ -52,7 +52,6 @@ function RequestList({
                 className="flex items-center gap-4 rounded-2xl bg-card px-5 py-4 shadow-card transition-[background-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  {/* The other side's profile can be hidden by RLS (e.g. no shared conversation) */}
                   <span className="truncate font-semibold">{r[other] ? (r[other].display_name ?? "Unnamed") : other === "client" ? "Client" : "Artist"}</span>
                   <span className="truncate text-sm text-muted-foreground">
                     {categoryLabel(r.category)}
@@ -77,7 +76,6 @@ async function Requests() {
   const user = data?.claims;
   if (!user) redirect("/auth/login");
 
-  // RLS returns only requests the viewer is part of
   const { data: requests, error } = await supabase
     .from("requests")
     .select(

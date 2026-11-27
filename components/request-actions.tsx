@@ -8,7 +8,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 
-// Mirrors private.check_request_transition, which is the real guard
 const ACTIONS: Record<"artist" | "client", Record<string, { to: string; label: string }[]>> = {
   artist: {
     pending: [
@@ -27,7 +26,6 @@ const ACTIONS: Record<"artist" | "client", Record<string, { to: string; label: s
   },
 };
 
-// What the viewer is waiting on or expected to do next, per side and status
 const HINTS: Record<"artist" | "client", Record<string, string>> = {
   artist: {
     pending: "Accept to start the work, or decline if it isn't a fit.",
@@ -54,9 +52,7 @@ export function RequestActions({
   side: "artist" | "client";
 }) {
   const [error, setError] = useState<string | null>(null);
-  // The status being saved, so only the clicked button spins
   const [pending, setPending] = useState<string | null>(null);
-  // A decline or cancel waiting for confirmation: neither can be undone
   const [confirming, setConfirming] = useState<{ to: string; label: string } | null>(null);
   const router = useRouter();
   const actions = ACTIONS[side][status] ?? [];
@@ -73,7 +69,6 @@ export function RequestActions({
     setConfirming(null);
     setPending(null);
     if (!error) return router.refresh();
-    // P0001: private.check_request_transition refused, usually because the other side acted first
     setError(
       error.code === "P0001"
         ? "This request changed in the meantime. Refresh to see where it stands."
@@ -87,7 +82,6 @@ export function RequestActions({
       {actions.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {actions.map((a) => {
-            // Moving the request forward is the main action; cancelling or declining stays quiet
             const closes = a.to === "cancelled" || a.to === "declined";
             return (
               <button

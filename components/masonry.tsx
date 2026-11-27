@@ -3,14 +3,6 @@
 import { masonryLayout } from "@/lib/utils";
 import { Children, isValidElement, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-// Pinterest/vgen-style columns. Each item goes to the currently shortest column, in feed order, so a
-// newest-first feed keeps its newest posts near the top and the columns end level (CSS `columns`
-// would read top-to-bottom instead). Heights are measured after render; until then every item
-// counts as 1, which deals them round-robin.
-// 2 columns on phones, 3 from md, 4 from xl. The server renders 2 (most visitors are on phones),
-// so wider screens re-deal once after hydration.
-// ponytail: measured heights, so cards below the fold can shift once their lazy image loads. Store
-// image sizes on posts to place them before load.
 const WIDE = "(min-width: 1280px)";
 const MEDIUM = "(min-width: 768px)";
 
@@ -29,9 +21,6 @@ export function Masonry({ children }: { children: React.ReactNode }) {
   const cols = masonryLayout(keys, n, heights);
   const ref = useRef<HTMLDivElement>(null);
 
-  // Re-measure whenever a card resizes (image loaded, window resized). Cards whose image hasn't
-  // loaded yet keep their last height, so a card moved to another column (remounted, image
-  // reloading) doesn't bounce back.
   useEffect(() => {
     const el = ref.current;
     if (!el) return;

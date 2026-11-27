@@ -19,7 +19,6 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  // The provider sends error_description when the user cancels or the app is misconfigured
   const providerError =
     searchParams.get("error_description") ?? "No code provided";
   redirect(`/auth/error?error=${encodeURIComponent(providerError)}`);

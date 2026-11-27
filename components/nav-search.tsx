@@ -4,10 +4,6 @@ import { Search } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-// vgen.co-style docked search: once a page's #home-search form scrolls up under the nav, a compact
-// filled pill rises into the bar, opening from its centre. It stays mounted (inert while hidden) so
-// leaving animates too, and stays docked while focused so scrolling up never steals it mid-typing.
-// Pages without #home-search never show it.
 export function NavSearch() {
   const pathname = usePathname();
   const [passed, setPassed] = useState(false);
@@ -18,7 +14,6 @@ export function NavSearch() {
     setPassed(false);
     const target = document.getElementById("home-search");
     if (!target) return;
-    // -64px: the sticky header (h-16) covers that strip, so "under the nav" counts as gone
     const io = new IntersectionObserver(
       ([e]) => setPassed(!e.isIntersecting && e.boundingClientRect.top < 64),
       { rootMargin: "-64px 0px 0px 0px" },

@@ -12,7 +12,6 @@ async function NewPost() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
-  // The proxy lets /posts* through signed out, so send them back here after logging in
   if (!user) redirect(loginHref("/posts/new"));
 
   const { data: profile, error } = await supabase
@@ -21,12 +20,10 @@ async function NewPost() {
     .eq("id", user.sub)
     .maybeSingle();
   if (error) throw error;
-  // No row: the account is gone (deleted elsewhere) but this browser's token hasn't expired
   if (!profile) redirect("/auth/login");
   if (!profile.role) redirect("/onboarding");
   if (profile.role !== "artist") notFound();
 
-  // Every picked service, priced or not
   return <PostForm userId={user.sub} services={profile.categories as string[]} />;
 }
 

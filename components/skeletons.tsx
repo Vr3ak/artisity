@@ -1,9 +1,5 @@
 import { cn } from "@/lib/utils";
 
-// Suspense fallbacks shaped like the content they stand in for, so the page keeps its layout
-// when the data lands. Bones pulse in a slow wave (each one delayed a little more); reduced
-// motion holds them still.
-
 export function Bone({ className, delay = 0, style }: { className?: string; delay?: number; style?: React.CSSProperties }) {
   return (
     <span
@@ -23,7 +19,6 @@ function Status({ label, className, children }: { label: string; className?: str
   );
 }
 
-// Cover heights (width ÷ height), dealt across columns so neighbours differ, like real artwork
 const SHAPES = [0.8, 1.25, 0.67, 1, 0.75, 1.5, 0.9, 1.1, 0.7, 1.33, 0.85, 1.2];
 
 function PostCardSkeleton({ ratio, delay }: { ratio: number; delay: number }) {
@@ -41,7 +36,6 @@ function PostCardSkeleton({ ratio, delay }: { ratio: number; delay: number }) {
   );
 }
 
-// Matches components/masonry.tsx: 2 columns, 3 from md, 4 from xl, same gaps
 export function PostGridSkeleton({ count = 12 }: { count?: number }) {
   const columns = [0, 1, 2, 3].map((c) =>
     Array.from({ length: count }, (_, i) => i).filter((i) => i % 4 === c),
@@ -63,7 +57,6 @@ export function PostGridSkeleton({ count = 12 }: { count?: number }) {
   );
 }
 
-// The home feed's sticky bar (Filter pill + "Latest work"), then the posts
 export function HomeFeedSkeleton() {
   return (
     <>
@@ -76,7 +69,6 @@ export function HomeFeedSkeleton() {
   );
 }
 
-// The square portfolio tiles on a profile
 export function TileGridSkeleton({ count = 6 }: { count?: number }) {
   return (
     <Status label="Loading posts…" className="grid grid-cols-2 gap-3 lg:grid-cols-3">
@@ -87,7 +79,6 @@ export function TileGridSkeleton({ count = 6 }: { count?: number }) {
   );
 }
 
-// Inside bg-card the muted fill disappears in the dark theme; the border tone stays visible
 const onCard = "bg-border/70";
 
 export function ArtistGridSkeleton() {
@@ -120,14 +111,12 @@ export function ArtistGridSkeleton() {
   );
 }
 
-// components/profile-view.tsx: full-bleed cover, overlapping avatar and name column, tabs
 export function ProfileSkeleton() {
   return (
     <Status label="Loading profile…">
       <Bone className="h-44 w-full rounded-none sm:h-56 md:h-72" />
       <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 pb-16 md:grid-cols-[18rem_1fr] md:gap-12 md:px-6">
         <div className="flex flex-col gap-5">
-          {/* relative: the pulsing cover gets its own paint layer and would cover a static avatar */}
           <span className="relative -mt-16 block size-32 rounded-full border-4 border-background bg-background md:-mt-24 md:size-44">
             <Bone className="size-full" delay={80} />
           </span>
@@ -151,7 +140,6 @@ export function ProfileSkeleton() {
   );
 }
 
-// components/inbox.tsx rows
 export function InboxSkeleton() {
   return (
     <Status label="Loading conversations…" className="flex min-h-0 flex-1 flex-col">
@@ -174,7 +162,6 @@ export function InboxSkeleton() {
   );
 }
 
-// app/requests/page.tsx: a heading per side, then rows
 export function RequestListSkeleton() {
   return (
     <Status label="Loading requests…" className="flex flex-col gap-8">

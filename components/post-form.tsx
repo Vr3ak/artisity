@@ -11,9 +11,8 @@ import { ImagePlus, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-const MAX_IMAGES = 10; // posts.image_count check
-const MAX_GIF_BYTES = 7 * 1024 * 1024; // profile-images bucket file_size_limit; GIFs upload as-is
-// Other images are resized before upload; this only stops huge files from choking the decoder
+const MAX_IMAGES = 10;
+const MAX_GIF_BYTES = 7 * 1024 * 1024;
 const MAX_INPUT_BYTES = 50 * 1024 * 1024;
 
 export type EditablePost = {
@@ -24,16 +23,12 @@ export type EditablePost = {
   imageUrls: string[];
 };
 
-// New post: 1-10 images (the first is the cover), a title, an optional category and caption.
-// Images go to <uid>/posts/<post id>[-n] in profile-images, the paths the posts table requires.
-// With `post`, edits that post's text; images can't change (only title/caption/category are updatable).
 export function PostForm({
   userId,
   services,
   post,
 }: {
   userId: string;
-  // The artist's offered categories, listed first; any category can be picked
   services: string[];
   post?: EditablePost;
 }) {

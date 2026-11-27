@@ -9,7 +9,6 @@ export function useChatScroll() {
     container.scrollTo({ top: container.scrollHeight, behavior })
   }, [])
 
-  // Within ~one bubble of the bottom counts as "reading the latest"
   const isNearBottom = useCallback(() => {
     const c = containerRef.current
     return !c || c.scrollHeight - c.scrollTop - c.clientHeight < 120

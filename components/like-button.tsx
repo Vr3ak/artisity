@@ -7,10 +7,6 @@ import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase/client";
 import { cn, loginHref } from "@/lib/utils";
 
-// Heart toggle for a post. Optimistic: flips at once, writes post_likes under RLS, then refreshes the
-// route so server-rendered hearts elsewhere (feed, favorites) agree. A failed write flips back and
-// says why in a toast; it's portalled to <body> because cards are isolated stacking contexts.
-// Signed-out visitors get the login modal instead.
 export function LikeButton({
   postId,
   title,
@@ -29,7 +25,6 @@ export function LikeButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Take the server's value whenever it changes (after a refresh, or Back to a cached page)
   const [seen, setSeen] = useState(serverLiked);
   if (serverLiked !== seen) {
     setSeen(serverLiked);
@@ -54,7 +49,6 @@ export function LikeButton({
       ? await likes.insert({ post_id: postId })
       : await likes.delete().eq("post_id", postId);
     setBusy(false);
-    // 23505: already liked (another tab), so the heart is right as it is
     if (error && error.code !== "23505") {
       setLiked(!next);
       setError(
@@ -92,7 +86,6 @@ export function LikeButton({
       </button>
       {error &&
         createPortal(
-          // Above the phone tab bar; bottom-right from md up
           <p
             role="alert"
             className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 rounded-2xl border bg-popover px-4 py-3 text-sm text-popover-foreground shadow-float animate-in fade-in-0 slide-in-from-bottom-2 motion-reduce:animate-none md:inset-x-auto md:bottom-6 md:right-6 md:max-w-sm"

@@ -15,7 +15,6 @@ import {
 
 type Kind = 'image' | 'video' | 'voice' | 'file'
 
-// HEIC and friends don't render in <img>, so they show as files
 export function attachmentKind(type: string): Kind {
   if (/^image\/(png|jpe?g|webp|gif|avif)$/.test(type)) return 'image'
   if (type.startsWith('video/')) return 'video'
@@ -35,8 +34,6 @@ const formatClock = (seconds: number) =>
 const timeOf = (iso: string) =>
   new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 
-// The bucket is private, so files are read through short-lived signed URLs.
-// ponytail: one request per attachment, cached per page load; batch with createSignedUrls if threads get media-heavy
 const SIGNED_TTL_S = 3600
 const signed = new Map<string, { url: Promise<string | null>; at: number }>()
 
@@ -110,7 +107,6 @@ function VoicePlayer({ path, own }: { path: string; own: boolean }) {
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onEnded={() => setTime(0)}
-          // Recorder webm has no duration header; seeking past the end makes the browser compute it
           onLoadedMetadata={(e) => {
             const a = e.currentTarget
             if (Number.isFinite(a.duration)) setDuration(a.duration)
@@ -177,7 +173,6 @@ function Attachment({
       </a>
     )
 
-  // Image and video sit inset in the bubble; a placeholder holds space until the URL is signed
   if (!url) return <div className="m-1 aspect-[4/3] w-64 max-w-[calc(100%-0.5rem)] animate-pulse rounded-xl bg-background/20" />
   return kind === 'image' ? (
     <a href={url} target="_blank" rel="noreferrer" className="block rounded-2xl p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -206,7 +201,6 @@ function Attachment({
 interface ChatMessageItemProps {
   message: ChatMessage
   isOwnMessage: boolean
-  // Consecutive messages from one sender share flattened inner corners
   isFirstInGroup: boolean
   isLastInGroup: boolean
   onEdit: (message: ChatMessage) => void
@@ -224,7 +218,6 @@ export const ChatMessageItem = ({
   onMediaLoad,
 }: ChatMessageItemProps) => {
   const deleted = !!message.deleted_at
-  // Edit hands focus to the composer, so the menu must not pull it back to its trigger
   const editChosen = useRef(false)
   const corners = own
     ? cn(!isFirstInGroup && 'rounded-tr-md', !isLastInGroup && 'rounded-br-md')
@@ -263,7 +256,6 @@ export const ChatMessageItem = ({
             <button
               type="button"
               aria-label="Message actions"
-              // Revealed on hover for mice; always there (quietly) on touch screens
               className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground opacity-0 transition-opacity hover:bg-secondary focus-visible:opacity-100 group-hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:opacity-100 [@media(hover:none)]:opacity-60"
             >
               <MoreHorizontal className="size-4" />

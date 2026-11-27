@@ -1,5 +1,3 @@
-// A titled card: the profile editor's sections and every Settings card. No client code, so server
-// pages render it directly.
 export function Section({
   id,
   title,

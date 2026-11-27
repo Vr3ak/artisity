@@ -42,13 +42,10 @@ export type Profile = {
   role: string | null;
   business_name: string | null;
   business_type: string | null;
-  // Every picked service, priced or not (services rows hold only the priced ones)
   categories: string[];
   commissions_open: boolean;
 };
 
-
-// Profile editor in the same cards as onboarding (after vgen.co), saved in one go from a sticky bar.
 export function ProfileForm({
   profile,
   contacts: initialContacts,
@@ -93,7 +90,6 @@ export function ProfileForm({
   const avatarSrc = avatarPreview ?? profile.avatar_url;
   const coverSrc = coverPreview ?? (coverRemoved ? null : profile.cover_url);
 
-  // Any edit after a save clears the "Saved" confirmation
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
@@ -108,8 +104,6 @@ export function ProfileForm({
       const services = isArtist ? buildServiceRows(userId, categories, prices) : [];
 
       if (isArtist) {
-        // Upsert first, then drop rows for unpicked or now-unpriced services, so a failure never
-        // leaves the artist with none
         const priced = services.map((s) => s.category);
         if (priced.length) {
           const { error: upError } = await supabase.from("services").upsert(services);
@@ -133,7 +127,6 @@ export function ProfileForm({
           username: username || null,
           bio: bio.trim() || null,
           location: location || null,
-          // profiles.categories lists every picked service, priced or not (the /artists list reads it)
           ...(isArtist && { categories, commissions_open: open }),
           ...(isClient && {
             business_name: businessName.trim() || null,
@@ -160,7 +153,6 @@ export function ProfileForm({
             : error.message,
         );
 
-      // Stays "Saving…" until the profile page replaces this one
       router.push("/profile");
     } catch (err: unknown) {
       setSaving(false);
@@ -297,7 +289,6 @@ export function ProfileForm({
         <ContactFields contacts={contacts} onChange={setContacts} />
       </Section>
 
-      {/* Sticky save bar; bottom-[5rem+inset] clears the mobile tab bar */}
       <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[5] flex flex-col gap-2 rounded-3xl bg-nav/95 p-3 shadow-float backdrop-blur md:bottom-4">
         <FormError message={error} />
         <div className="flex items-center justify-end gap-3">

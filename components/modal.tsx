@@ -10,7 +10,6 @@ export const modalButton = {
   primary: `${button} bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-offset-2 focus-visible:ring-offset-nav`,
 };
 
-// Centered card over a scrim, open while mounted. Esc, a scrim click or onClose dismisses it.
 export function Modal({
   labelledBy,
   onClose,

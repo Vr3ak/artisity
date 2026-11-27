@@ -7,12 +7,9 @@ import { errorText, profileHref } from "@/lib/utils";
 
 export type BlockedUser = {
   id: string;
-  // null when RLS hides them (a blocked client you never shared a conversation with)
   profile: { display_name: string | null; username: string | null; avatar_url: string | null; role: string | null } | null;
 };
 
-// Everyone you've blocked, with Unblock (same delete as the Report/Block menu in safety-menu.tsx).
-// Rows leave the list right away; a failure puts the row back with the error.
 export function BlockedUsers({ initial }: { initial: BlockedUser[] }) {
   const [users, setUsers] = useState(initial);
   const [busy, setBusy] = useState<string | null>(null);
@@ -51,7 +48,6 @@ export function BlockedUsers({ initial }: { initial: BlockedUser[] }) {
           );
           return (
             <li key={id} className="flex items-center gap-3 py-3">
-              {/* Only artist profiles are public pages */}
               {profile?.role === "artist" ? (
                 <Link href={profileHref({ id, username: profile.username })} className="flex min-w-0 flex-1 items-center gap-3 hover:underline">
                   {label}

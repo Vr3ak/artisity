@@ -1,19 +1,14 @@
 import { type SupabaseClient } from "@supabase/supabase-js";
 
-// Scales (w, h) down to fit a max x max box, keeping the aspect ratio; never scales up
 export function fitWithin(w: number, h: number, max: number) {
   const scale = Math.min(1, max / Math.max(w, h));
   return { width: Math.round(w * scale), height: Math.round(h * scale) };
 }
 
-// Resizes and re-encodes an image in the browser before upload: WebP where the browser can
-// encode it, else the original format (Safari can't encode WebP, and JPEG would drop
-// transparency). GIFs pass through so animation survives. Keeps the original when the result
-// isn't smaller or anything fails.
 export async function compressImage(file: File, maxSide = 2560): Promise<File> {
   if (file.type === "image/gif") return file;
   try {
-    const bitmap = await createImageBitmap(file); // applies EXIF orientation
+    const bitmap = await createImageBitmap(file);
     const { width, height } = fitWithin(bitmap.width, bitmap.height, maxSide);
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -31,8 +26,6 @@ export async function compressImage(file: File, maxSide = 2560): Promise<File> {
   }
 }
 
-// Uploads to the public profile-images bucket under <uid>/... (storage policies enforce the prefix).
-// Fixed paths overwrite on re-upload; ?v= busts the CDN/browser cache.
 export async function uploadImage(
   supabase: SupabaseClient,
   path: string,

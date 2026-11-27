@@ -3,10 +3,6 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-// ArtStation-style viewer. The page keeps its own image layout and marks each image's button with
-// data-lightbox="<index>"; a click on one opens this full-screen. Inside, the images sit in a
-// horizontal scroll-snap strip, so phones swipe natively; buttons and ←/→ step through it.
-// Esc closes (native <dialog>), and globals.css locks the page scroll while it's open.
 export function Lightbox({ images, alt }: { images: string[]; alt: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const strip = useRef<HTMLDivElement>(null);
@@ -23,7 +19,6 @@ export function Lightbox({ images, alt }: { images: string[]; alt: string }) {
     const open = (i: number) => {
       setIndex(i);
       dialog.current?.showModal();
-      // The strip has its width only once the dialog is shown
       requestAnimationFrame(() => strip.current?.scrollTo({ left: i * strip.current.clientWidth, behavior: "instant" }));
     };
     const onClick = (e: MouseEvent) => {
@@ -52,7 +47,6 @@ export function Lightbox({ images, alt }: { images: string[]; alt: string }) {
         className="flex size-full snap-x snap-mandatory overflow-x-auto overscroll-contain [scrollbar-width:none]"
       >
         {images.map((src, i) => (
-          // A click on the empty space around an image closes, like a scrim
           <div
             key={src}
             onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}

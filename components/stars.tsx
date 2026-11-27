@@ -1,7 +1,6 @@
 import { Star } from "lucide-react";
 import { averageRating, cn } from "@/lib/utils";
 
-// Five stars filled to the nearest whole star; decorative, so pair it with the number as text
 export function Stars({ value, className }: { value: number; className?: string }) {
   return (
     <span aria-hidden className={cn("inline-flex text-primary-ink", className)}>
@@ -12,7 +11,6 @@ export function Stars({ value, className }: { value: number; className?: string 
   );
 }
 
-// "★★★★☆ 4.3 (12)", or "No reviews yet"
 export function RatingSummary({ reviews, className }: { reviews: { rating: number }[]; className?: string }) {
   const avg = averageRating(reviews);
   if (avg === null) return <span className={cn("text-muted-foreground", className)}>No reviews yet</span>;

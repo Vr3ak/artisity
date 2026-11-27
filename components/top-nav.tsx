@@ -10,9 +10,6 @@ import { navCounts } from "@/lib/conversations";
 import { withCount } from "@/lib/utils";
 import { Bone } from "./skeletons";
 
-// Layout follows vgen.co: the bar shares the page background; text links on the left,
-// round icon buttons + pill CTAs + an avatar/menu pill on the right. Below md the
-// icons move to the fixed bottom tab bar (tab-bar.tsx).
 const linkClass = "rounded-full px-3 py-2 text-base font-bold hover:bg-secondary";
 const soonClass =
   "cursor-not-allowed text-muted-foreground opacity-60 hover:bg-transparent";
@@ -24,9 +21,6 @@ export async function TopNav() {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
-  // Profile and badge counts in parallel: this bar is on every page.
-  // ponytail: badges are as fresh as the last render (a load, or router.refresh, which the inbox runs on
-  // new messages and reads); subscribe to messages/requests here if they must update live everywhere
   const [{ data: profile }, counts] = user
     ? await Promise.all([
         supabase.from("profiles").select("display_name, avatar_url, role").eq("id", user.sub).maybeSingle(),
@@ -120,13 +114,11 @@ export async function TopNav() {
 function MainLinks() {
   return (
     <>
-      {/* mt-2 drops the links to the wordmark, which sits below the logo image's center */}
       <nav aria-label="Main" className="mt-2 hidden items-center gap-1 md:flex">
        
         <Link href="/artists" className={linkClass}>
           Commission
         </Link>
-        {/* ponytail: Shop is a placeholder until that page exists */}
         <span
           aria-disabled
           className={`${linkClass} ${soonClass}`}
@@ -145,7 +137,6 @@ function MainLinks() {
 function Logo() {
   return (
     <Link href="/" aria-label="Artisity home" className="shrink-0">
-      {/* Cream logo on the dark theme, brown logo on the light theme */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src="/logo.png"
@@ -166,8 +157,6 @@ function Logo() {
   );
 }
 
-// Suspense fallback while the session loads: the same bar with the controls as placeholders,
-// so nothing jumps when TopNav lands
 export function TopNavSkeleton() {
   return (
     <>

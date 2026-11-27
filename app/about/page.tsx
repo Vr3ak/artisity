@@ -7,7 +7,6 @@ export const metadata: Metadata = {
     "Artisity connects local businesses with Cambodia's hidden creative talent and stands for authentic human creativity.",
 };
 
-// Layout follows the About us mock: photo beside the intro, then vision (left) and mission (right).
 export default function AboutPage() {
   return (
     <>
@@ -42,7 +41,6 @@ export default function AboutPage() {
           </p>
         </section>
 
-        {/* Right-aligned from md up, as in the mock; left-aligned on phones for readability */}
         <section className="flex max-w-3xl flex-col gap-4 md:ml-auto md:text-right">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Our mission</h2>
           <p className="text-lg leading-relaxed text-muted-foreground">

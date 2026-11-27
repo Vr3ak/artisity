@@ -1,5 +1,3 @@
--- Either side can block the other. A block stops new conversations, messages and requests
--- between the pair in both directions (see the insert policies that call private.is_blocked).
 create table public.blocks (
   blocker_id uuid not null default auth.uid() references public.profiles (id) on delete cascade,
   blocked_id uuid not null references public.profiles (id) on delete cascade,
@@ -12,7 +10,6 @@ create index blocks_blocked_id_idx on public.blocks (blocked_id);
 
 alter table public.blocks enable row level security;
 
--- Users see only their own blocks; the blocked person isn't told.
 create policy "blocks: select own" on public.blocks
   for select to authenticated
   using ((select auth.uid()) = blocker_id);
@@ -28,7 +25,6 @@ create policy "blocks: delete own" on public.blocks
 revoke all on public.blocks from anon, authenticated;
 grant select, insert, delete on public.blocks to authenticated;
 
--- Security definer: the blocked side can't read the blocker's row through RLS.
 create function private.is_blocked(a uuid, b uuid)
 returns boolean
 language sql
@@ -45,12 +41,10 @@ $$;
 revoke execute on function private.is_blocked(uuid, uuid) from public, anon;
 grant execute on function private.is_blocked(uuid, uuid) to authenticated;
 
--- Mirrored in lib/options.ts REPORT_REASONS
 create type public.report_reason as enum (
   'spam', 'harassment', 'scam', 'inappropriate', 'impersonation', 'ai_generated', 'other'
 );
 
--- User reports for staff review on /staff. Reports outlive the reporter's account.
 create table public.reports (
   id bigint generated always as identity primary key,
   reporter_id uuid default auth.uid() references public.profiles (id) on delete set null,

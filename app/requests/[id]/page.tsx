@@ -16,7 +16,6 @@ import { Loading } from "@/components/loading";
 import { ReviewForm } from "@/components/review-form";
 import { Stars } from "@/components/stars";
 
-// Static: the request is private, and the tab only needs to say what page this is
 export const metadata: Metadata = { title: "Commission request" };
 
 async function Request({ params }: { params: Promise<{ id: string }> }) {
@@ -33,18 +32,15 @@ async function Request({ params }: { params: Promise<{ id: string }> }) {
     )
     .eq("id", id)
     .maybeSingle();
-  // 22P02: id isn't a uuid
   if (error && error.code !== "22P02") throw error;
   if (!request) notFound();
 
   const side = request.artist_id === user.sub ? "artist" : "client";
-  // The client's profile can be hidden from the artist by RLS (no shared conversation), so allow null
   const other = (side === "artist" ? request.client : request.artist) as unknown as {
     display_name: string | null;
     username?: string | null;
   } | null;
   const otherName = other ? (other.display_name ?? "Unnamed") : side === "artist" ? "Client" : "Artist";
-  // RLS shows contact_methods to request partners (and publicly for artists)
   const { data: contact } = await supabase
     .from("contact_methods")
     .select("telegram, facebook, instagram")
@@ -56,7 +52,6 @@ async function Request({ params }: { params: Promise<{ id: string }> }) {
       ? await supabase.from("reviews").select("id, rating, comment").eq("request_id", request.id).maybeSingle()
       : { data: null };
 
-  // The request form opens this thread; it may have been started from either side
   const conversationId = await findConversation(
     supabase,
     request.client_id,

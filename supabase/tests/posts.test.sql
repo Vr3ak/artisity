@@ -1,9 +1,7 @@
--- npx supabase test db --local
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(12);
 
--- artist (a), second artist (b), client (c)
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
   ('00000000-0000-0000-0000-00000000000b', 'b@test.local'),

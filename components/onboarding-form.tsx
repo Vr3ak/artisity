@@ -36,14 +36,8 @@ import { useRef, useState } from "react";
 type Step = "look" | "details" | "services" | "portfolio" | "contacts";
 
 const MAX_PORTFOLIO = 12;
-// Steps that can be skipped and filled in later from /settings/profile or /posts/new. The look card
-// (display name, username) and an artist's services are what a profile needs to work, so they stay required.
 const OPTIONAL: Step[] = ["details", "portfolio", "contacts"];
 
-// Onboarding after vgen.co: one question per card, back chevron + counter, "All done!" commits.
-// Everything is written at the end; role goes last because a set role marks onboarding done.
-// Clients only get the look card (like Fiverr buyers and VGen guests, they're here to hire): bio,
-// business and social links wait in /settings/profile. Finishing goes to `next`, where they were headed.
 export function OnboardingForm({
   userId,
   initial,
@@ -62,7 +56,6 @@ export function OnboardingForm({
 }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [isArtist, setIsArtist] = useState(initialRole === "artist");
-  // look
   const [name, setName] = useState(
     initial.display_name ?? initial.username ?? "",
   );
@@ -71,14 +64,10 @@ export function OnboardingForm({
   const [avatar, setAvatar] = useState<File | null>(null);
   const [cover, setCover] = useState<File | null>(null);
   const [coverRemoved, setCoverRemoved] = useState(false);
-  // details
   const [bio, setBio] = useState("");
   const [location, setLocation] = useState("");
-  // services
   const [categories, setCategories] = useState<Category[]>([]);
-  // portfolio
   const [portfolio, setPortfolio] = useState<File[]>([]);
-  // socials + contacts
   const [contacts, setContacts] = useState(EMPTY_CONTACTS);
 
   const [error, setError] = useState<string | null>(null);
@@ -102,14 +91,12 @@ export function OnboardingForm({
   };
   const back = stepIndex > 0 ? () => goTo(stepIndex - 1) : undefined;
 
-  // Validates the current card, saving the username early so a taken one is caught on its own card
   const next = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     const skipping = (e.nativeEvent as SubmitEvent).submitter?.dataset.skip === "true";
     try {
       if (skipping) {
-        // Skipping drops whatever was entered on this card, so nothing half-filled gets saved
         if (step === "details") {
           setBio("");
           setLocation("");
@@ -158,9 +145,6 @@ export function OnboardingForm({
     setBusy(true);
     let portfolioPosts: object[] = [];
     if (isArtist) {
-      // Each portfolio image becomes a one-image post (titled after the first service), so it can be
-      // liked and requested like any other. The ids come first because image_path must be
-      // <uid>/posts/<id>; the rows go in after `role`, since only artists can post.
       const posts = await Promise.all(
         portfolio.map(async (f) => {
           const id = crypto.randomUUID();
@@ -176,14 +160,12 @@ export function OnboardingForm({
       if (contactError) throw contactError;
     }
 
-    // Setting role marks onboarding done, so this write goes last
     const { error } = await supabase
       .from("profiles")
       .update({
         display_name: name.trim(),
         bio: bio.trim() || null,
         location: location || null,
-        // Picked services, unpriced: prices (services rows) are set later in /settings/profile
         ...(isArtist && { categories }),
         ...(avatar && {
           avatar_url: await uploadImage(supabase, `${userId}/avatar`, avatar, 800),
@@ -214,7 +196,6 @@ export function OnboardingForm({
   ) => (
     <FlowCard
       headingRef={heading}
-      // A one-card flow (clients) has no counter
       step={steps.length > 1 ? stepIndex + 1 : undefined}
       total={steps.length}
       onBack={back}

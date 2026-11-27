@@ -4,15 +4,12 @@ import { Check, Share2 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-// Phones open the system share sheet (Telegram, Messenger…); elsewhere the link is copied.
-// `path` is site-relative; the absolute URL comes from the current origin.
 export function ShareButton({ title, path, className }: { title: string; path: string; className: string }) {
   const [copied, setCopied] = useState(false);
 
   const share = async () => {
     const url = new URL(path, location.origin).href;
     if (navigator.share) {
-      // Dismissing the sheet rejects with AbortError; nothing to report
       await navigator.share({ title, url }).catch(() => {});
       return;
     }
@@ -24,7 +21,6 @@ export function ShareButton({ title, path, className }: { title: string; path: s
   return (
     <button type="button" onClick={share} aria-label={`Share ${title}`} title="Share" className={cn("relative", className)}>
       {copied ? <Check className="size-5" /> : <Share2 className="size-5" />}
-      {/* Seen above the button, and announced */}
       <span
         aria-live="polite"
         className={cn(

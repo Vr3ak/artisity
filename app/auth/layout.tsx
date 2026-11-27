@@ -1,4 +1,3 @@
-// Centers every auth card between the 4rem top bar and, below md, the 4rem tab bar.
 export default function AuthLayout({
   children,
 }: {

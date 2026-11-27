@@ -1,6 +1,5 @@
 import { type SupabaseClient } from "@supabase/supabase-js";
 
-// The thread between two users in either direction, so two artists who message each other share one.
 export async function findConversation(
   supabase: SupabaseClient,
   a: string,
@@ -16,7 +15,6 @@ export async function findConversation(
   return data?.id ?? null;
 }
 
-// Returns the viewer's thread with this artist, creating it if needed.
 export async function openConversation(
   supabase: SupabaseClient,
   userId: string,
@@ -34,8 +32,6 @@ export async function openConversation(
   return data.id;
 }
 
-// A thread is unread when its newest message came from the other side after the viewer's read receipt.
-// The inbox (app/messages/layout.tsx) and the nav badge share this rule.
 export function isUnread(
   last: { id: number; sender_id: string } | null | undefined,
   lastReadId: number,
@@ -44,8 +40,6 @@ export function isUnread(
   return !!last && last.sender_id !== userId && last.id > lastReadId;
 }
 
-// Nav badges: unread threads, and requests waiting on the viewer (an artist's new requests to
-// answer, a client's deliveries to confirm). RLS limits both queries to the viewer's own rows.
 export async function navCounts(supabase: SupabaseClient, userId: string) {
   const [threads, requests] = await Promise.all([
     supabase
@@ -59,7 +53,6 @@ export async function navCounts(supabase: SupabaseClient, userId: string) {
       .select("id", { count: "exact", head: true })
       .or(`and(artist_id.eq.${userId},status.eq.pending),and(client_id.eq.${userId},status.eq.delivered)`),
   ]);
-  // A badge is a nicety: on error, show none rather than break the nav
   const unread = (threads.data ?? []).filter((c) =>
     isUnread(
       (c.messages as { id: number; sender_id: string }[])[0],

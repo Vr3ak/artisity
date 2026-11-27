@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { SUPPORT_EMAIL } from "@/lib/options";
 
-// Long-form layout for /terms and /privacy. Styles plain h2/p/ul children (no typography plugin).
 export function LegalPage({
   title,
   updated,

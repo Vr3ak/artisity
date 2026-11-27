@@ -1,4 +1,3 @@
--- One priced service per category an artist offers.
 create table public.services (
   artist_id uuid not null references public.profiles (id) on delete cascade,
   category public.art_category not null,

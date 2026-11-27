@@ -1,6 +1,5 @@
 "use client";
 
-// Shown when a page throws (a failed query, etc.) instead of Next's bare "Application error"
 export default function Error({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-col items-center gap-4 px-4 py-24 text-center">

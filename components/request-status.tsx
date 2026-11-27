@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 
-// Open requests (someone still has to act) read gold; finished ones step back.
 const TONE: Record<string, string> = {
   pending: "bg-primary/15 text-primary-ink",
   accepted: "bg-primary/15 text-primary-ink",

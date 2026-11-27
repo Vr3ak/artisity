@@ -20,7 +20,6 @@ async function Artist({
   params: Promise<{ id: string }>;
   searchParams: Search;
 }) {
-  // The segment is an id, or a username when reached through the /@username rewrite
   const { id: key } = await params;
   const tab = parseTab((await searchParams).tab);
   const supabase = await createClient();
@@ -38,7 +37,6 @@ async function Artist({
   if (!artist) notFound();
   const { data: claims } = await supabase.auth.getClaims();
   const viewerId = claims?.claims.sub;
-  // RLS returns only the viewer's own blocks
   const { data: block } = viewerId
     ? await supabase.from("blocks").select("blocked_id").eq("blocked_id", artist.id).maybeSingle()
     : { data: null };
@@ -69,7 +67,6 @@ export default function Page({
   );
 }
 
-// Link previews (Telegram, Facebook): name, bio and cover (or avatar)
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id: key } = await params;
   const supabase = await createClient();

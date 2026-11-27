@@ -8,7 +8,6 @@ import { ATTACHMENT_BUCKET, MESSAGE_COLUMNS, type ChatMessage } from '@/lib/chat
 
 export type { ChatMessage }
 
-// Hide the partner's typing bubble if their "stopped" event never arrives
 const TYPING_TIMEOUT_MS = 4000
 const TYPING_THROTTLE_MS = 2000
 
@@ -16,14 +15,9 @@ interface UseRealtimeChatProps {
   conversationId: string
   userId: string
   initialMessages: ChatMessage[]
-  // conversation_reads.last_read_id of the other participant, if they've opened the thread
   initialPartnerReadId?: number | null
 }
 
-// Messages persist in public.messages; postgres_changes pushes inserts and updates (edits,
-// soft deletes) the viewer may select (RLS). Typing goes over broadcast on the same channel.
-// Read receipts: while the thread is open and the tab visible, the viewer's conversation_reads row
-// follows the newest message; postgres_changes on that table brings the partner's.
 export function useRealtimeChat({ conversationId, userId, initialMessages, initialPartnerReadId = null }: UseRealtimeChatProps) {
   const [supabase] = useState(createClient)
   const [messages, setMessages] = useState(initialMessages)
@@ -33,7 +27,6 @@ export function useRealtimeChat({ conversationId, userId, initialMessages, initi
   const channel = useRef<RealtimeChannel | null>(null)
   const lastTypingSent = useRef(0)
 
-  // Realtime echoes our own writes too, so every write lands here keyed by id
   const upsert = useCallback((message: ChatMessage) => {
     setMessages((current) => {
       const i = current.findIndex((m) => m.id === message.id)
@@ -76,8 +69,6 @@ export function useRealtimeChat({ conversationId, userId, initialMessages, initi
     }
   }, [conversationId, supabase, upsert, userId])
 
-  // Mark read up to the newest message when it arrives or the tab comes back into view.
-  // The trigger ignores backward moves, so a stale write from another tab is harmless.
   const lastId = messages.at(-1)?.id
   const markedRead = useRef(0)
   useEffect(() => {
@@ -87,14 +78,13 @@ export function useRealtimeChat({ conversationId, userId, initialMessages, initi
       const { error } = await supabase
         .from('conversation_reads')
         .upsert({ conversation_id: conversationId, last_read_id: lastId }, { onConflict: 'conversation_id,user_id' })
-      if (error) markedRead.current = 0 // retry on the next message or visibility change
+      if (error) markedRead.current = 0
     }
     mark()
     document.addEventListener('visibilitychange', mark)
     return () => document.removeEventListener('visibilitychange', mark)
   }, [conversationId, lastId, supabase])
 
-  // Throttled "typing" pings while the composer has text; one "stopped" when it clears or sends
   const setTyping = useCallback((typing: boolean) => {
     const now = Date.now()
     if (typing && now - lastTypingSent.current < TYPING_THROTTLE_MS) return
@@ -138,7 +128,6 @@ export function useRealtimeChat({ conversationId, userId, initialMessages, initi
     [setTyping, supabase, upsert]
   )
 
-  // The guard trigger wipes the row's content; the file goes after it
   const deleteMessage = useCallback(
     async (message: ChatMessage) => {
       const { data, error } = await supabase
@@ -149,7 +138,6 @@ export function useRealtimeChat({ conversationId, userId, initialMessages, initi
         .single()
       if (error) throw error
       upsert(data)
-      // ponytail: best effort; a failed remove leaves an orphan file nobody can reach from the thread
       if (message.attachment_path) await supabase.storage.from(ATTACHMENT_BUCKET).remove([message.attachment_path])
     },
     [supabase, upsert]

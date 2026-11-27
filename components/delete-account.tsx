@@ -8,8 +8,6 @@ import { useState } from "react";
 
 const CONFIRM_WORD = "DELETE";
 
-// The danger-zone button at the bottom of Settings › Account; the modal carries the warning.
-// The server route does the deleting.
 export function DeleteAccount() {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
@@ -33,7 +31,6 @@ export function DeleteAccount() {
       setBusy(false);
       return setError(`Your account wasn't deleted. Try again, or email ${SUPPORT_EMAIL}.`);
     }
-    // Full load: the session is gone and every cached page is stale
     window.location.assign("/");
   };
 

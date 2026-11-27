@@ -1,9 +1,7 @@
--- npx supabase test db --local
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(9);
 
--- client (c) and artist (a) share a conversation; outsider (o)
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000c', 'c@test.local'),
   ('00000000-0000-0000-0000-00000000000a', 'a@test.local'),
@@ -16,7 +14,6 @@ create function pg_temp.act_as(uid uuid) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated')::text, true);
 $$;
 
--- What the chat sends (PostgREST upsert)
 create function pg_temp.mark_read(n bigint) returns void language sql as $$
   insert into public.conversation_reads (conversation_id, last_read_id)
   values ('00000000-0000-0000-0000-0000000000d1', n)

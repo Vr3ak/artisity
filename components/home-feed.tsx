@@ -9,13 +9,6 @@ import { CARD_POST_COLUMNS, PostCard, postCard, type Card } from "@/components/p
 import { categoryLabel } from "@/lib/options";
 import { KHR_PER_USD, PRICE_RANGES, cn, inPriceRange } from "@/lib/utils";
 
-// behance.net's explore toolbar: a bar docks under the nav (h-16) over the feed. Once the page's
-// #home-services list scrolls away, a one-row copy of the services fades into it (swipe or ‹ ›).
-// Services filter the posts by tag on the server (`?category=`, see app/page.tsx); Filter opens a
-// sidebar (stacked above the feed on phones) that narrows them by price.
-// "Load more" appends older posts (keyset on created_at) through the browser client.
-// ponytail: the price filter narrows only the loaded posts; move it into the query if that confuses.
-// Two posts sharing the cursor's exact created_at could skip one; add id as a tiebreaker if it happens.
 export const FEED_PAGE = 48;
 const MORE_PAGE = 24;
 
@@ -32,7 +25,6 @@ export function HomeFeed({
   category: string | undefined;
   cursor: string | null;
 }) {
-  // Loaded pages, reset whenever the server sends a new first page (another category)
   const [first, setFirst] = useState(firstCards);
   const [more, setMore] = useState<{ cards: Card[]; liked: string[]; cursor: string | null }>({ cards: [], liked: [], cursor: firstCursor });
   if (first !== firstCards) {
@@ -77,7 +69,6 @@ export function HomeFeed({
   const likedSet = new Set(liked);
   const feedTop = useRef<HTMLDivElement>(null);
 
-  // Picked from the docked row deep in the feed: put the top of the new results under the bar
   useEffect(() => {
     const top = feedTop.current?.getBoundingClientRect().top;
     if (top !== undefined && top < 128) window.scrollBy({ top: top - 128 });
@@ -86,7 +77,6 @@ export function HomeFeed({
   useEffect(() => {
     const target = document.getElementById("home-services");
     if (!target) return;
-    // -128px: the nav (h-16) plus this bar (h-16) cover that strip
     const io = new IntersectionObserver(
       ([e]) => setDocked(!e.isIntersecting && e.boundingClientRect.top < 128),
       { rootMargin: "-128px 0px 0px 0px" },
@@ -123,10 +113,6 @@ export function HomeFeed({
         </div>
       </div>
 
-      {/* Filter slides like behance.net's: the sidebar's grid track grows (rows on phones, a column
-          from md) so the feed glides aside, while the panel inside, already at full size, is
-          uncovered and eases in a beat behind. Exit is quicker than entry. Reduced motion snaps the
-          tracks and keeps only the fade. */}
       <div
         ref={feedTop}
         data-open={open}
