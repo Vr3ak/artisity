@@ -29,10 +29,12 @@ export function NavMenu({
   trigger,
   side = "bottom",
   requests = 0,
+  orders = 0,
 }: {
   signedIn: boolean;
   role: string | null;
   requests?: number;
+  orders?: number;
   trigger: React.ReactNode;
   side?: "top" | "bottom";
 }) {
@@ -82,12 +84,28 @@ export function NavMenu({
                 <Link href="/posts/new">New post</Link>
               </DropdownMenuItem>
             )}
+            {role === "artist" && (
+              <DropdownMenuItem asChild>
+                <Link href="/shop/new">New product</Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem asChild>
               <Link href="/requests" className="justify-between">
                 Requests
                 {requests > 0 && (
                   <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold tabular-nums text-primary-foreground">
                     {requests}
+                    <span className="sr-only"> waiting on you</span>
+                  </span>
+                )}
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/orders" className="justify-between">
+                Orders
+                {orders > 0 && (
+                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold tabular-nums text-primary-foreground">
+                    {orders}
                     <span className="sr-only"> waiting on you</span>
                   </span>
                 )}

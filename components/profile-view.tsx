@@ -15,6 +15,7 @@ import { MessageButton } from "@/components/message-button";
 import { SafetyMenu } from "@/components/safety-menu";
 import { ShareButton } from "@/components/share-button";
 import { RatingSummary, Stars } from "@/components/stars";
+import { PRODUCT_COLUMNS, ProductGrid, type Product } from "@/components/product-card";
 
 export type Service = {
   category: string;
@@ -22,9 +23,12 @@ export type Service = {
   price_min: number;
   price_max: number;
 };
-export type ProfileTab = "commissions" | "portfolio" | "reviews";
+export type ProfileTab = "commissions" | "shop" | "portfolio" | "reviews";
 export const parseTab = (tab?: string): ProfileTab =>
-  tab === "portfolio" || tab === "reviews" ? tab : "commissions";
+  tab === "shop" || tab === "portfolio" || tab === "reviews" ? tab : "commissions";
+
+// Explicit FK: orders is a second path between profiles and products.
+export const PROFILE_PRODUCT_COLUMNS = `products!products_artist_id_fkey(${PRODUCT_COLUMNS}, created_at)`;
 
 export const PROFILE_REVIEW_COLUMNS = "reviews!reviews_artist_id_fkey(id, rating, comment, category, created_at)";
 type ProfileReview = { id: string; rating: number; comment: string; category: string; created_at: string };
@@ -47,6 +51,7 @@ export type ProfileData = {
   categories?: string[];
   posts?: { id: string; title: string; image_path: string; image_count: number }[];
   reviews?: ProfileReview[];
+  products?: Product[];
 };
 
 const pillClass =
@@ -141,6 +146,7 @@ export function ProfileView({
   const reviews = artist.reviews ?? [];
   const links = contactLinks(artist.contact_methods ?? null);
   const isOwn = viewerId === id;
+  const products = (artist.products ?? []).filter((p) => isOwn || p.listed);
   const isArtist = artist.role === "artist";
   const open = artist.commissions_open !== false;
   const requestHref = (category?: string) => {
@@ -313,10 +319,11 @@ export function ProfileView({
             </div>
           ) : (
           <>
-          <nav aria-label="Profile sections" className="flex gap-6 border-b">
+          <nav aria-label="Profile sections" className="flex gap-6 overflow-x-auto shadow-[inset_0_-1px_0_hsl(var(--border))] [scrollbar-width:none]">
             {(
               [
                 ["commissions", "Commissions", services.length],
+                ["shop", "Shop", products.length],
                 ["portfolio", "Portfolio", posts.length],
                 ["reviews", "Reviews", reviews.length],
               ] as const
@@ -326,7 +333,7 @@ export function ProfileView({
                 href={value === "commissions" ? "?" : `?tab=${value}`}
                 scroll={false}
                 aria-current={tab === value ? "page" : undefined}
-                className={`-mb-px border-b-2 pb-3 text-xl font-bold transition-colors sm:text-2xl ${
+                className={`shrink-0 whitespace-nowrap border-b-2 pb-3 text-xl font-bold transition-colors sm:text-2xl ${
                   tab === value
                     ? "border-foreground text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -410,6 +417,28 @@ export function ProfileView({
                     </li>
                   ))}
                 </ul>
+              </>
+            )
+          ) : tab === "shop" ? (
+            products.length === 0 ? (
+              <div className="flex flex-col items-center gap-4 py-10 text-center text-muted-foreground">
+                <p>{isOwn ? "Sell digital pieces you've already made." : `${name} isn't selling anything yet.`}</p>
+                {isOwn && (
+                  <Link href="/shop/new" className={`${pillClass} bg-foreground text-background hover:bg-foreground/90`}>
+                    <Plus className="size-4" />
+                    New product
+                  </Link>
+                )}
+              </div>
+            ) : (
+              <>
+                {isOwn && (
+                  <Link href="/shop/new" className="ml-auto inline-flex h-9 items-center gap-1 rounded-full bg-secondary px-4 text-sm font-semibold hover:bg-accent">
+                    <Plus className="size-4" />
+                    New product
+                  </Link>
+                )}
+                <ProductGrid products={products} showArtist={false} />
               </>
             )
           ) : tab === "reviews" ? (

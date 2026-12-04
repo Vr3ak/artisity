@@ -11,8 +11,6 @@ import { withCount } from "@/lib/utils";
 import { Bone } from "./skeletons";
 
 const linkClass = "rounded-full px-3 py-2 text-base font-bold hover:bg-secondary";
-const soonClass =
-  "cursor-not-allowed text-muted-foreground opacity-60 hover:bg-transparent";
 const iconButtonClass =
   "flex size-10 items-center justify-center rounded-full bg-secondary transition-colors hover:bg-accent";
 
@@ -26,7 +24,8 @@ export async function TopNav() {
         supabase.from("profiles").select("display_name, avatar_url, role").eq("id", user.sub).maybeSingle(),
         navCounts(supabase, user.sub),
       ])
-    : [{ data: null }, { unread: 0, requests: 0 }];
+    : [{ data: null }, { unread: 0, requests: 0, orders: 0 }];
+  const waiting = counts.requests + counts.orders;
   const role = profile?.role ?? null;
   const accountLabel = user
     ? `Account menu for ${profile?.display_name || user.email}`
@@ -82,13 +81,14 @@ export async function TopNav() {
             signedIn={!!user}
             role={role}
             requests={counts.requests}
+            orders={counts.orders}
             trigger={
               <button
                 type="button"
-                aria-label={withCount(accountLabel, counts.requests, "request waiting on you", "requests waiting on you")}
+                aria-label={withCount(accountLabel, waiting, "item waiting on you", "items waiting on you")}
                 className="relative flex h-10 items-center gap-2 rounded-full bg-secondary pl-1.5 pr-3 transition-colors hover:bg-accent data-[state=open]:bg-accent"
               >
-                <CountBadge count={counts.requests} />
+                <CountBadge count={waiting} />
                 <span className="flex size-7 items-center justify-center">
                   <Avatar url={profile?.avatar_url} />
                 </span>
@@ -106,6 +106,7 @@ export async function TopNav() {
         accountLabel={accountLabel}
         unread={counts.unread}
         requests={counts.requests}
+        orders={counts.orders}
       />
     </>
   );
@@ -119,13 +120,9 @@ function MainLinks() {
         <Link href="/artists" className={linkClass}>
           Commission
         </Link>
-        <span
-          aria-disabled
-          className={`${linkClass} ${soonClass}`}
-          title="Coming soon"
-        >
+        <Link href="/shop" className={linkClass}>
           Shop
-        </span> 
+        </Link>
         <Link href="/about" className={linkClass}>
           About us
         </Link>

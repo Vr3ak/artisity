@@ -145,3 +145,9 @@ export function clip(text: string | null | undefined, max = 160) {
 
 export const withCount = (label: string, count: number, one: string, many = one) =>
   count > 0 ? `${label}, ${count} ${count === 1 ? one : many}` : label;
+
+export function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
