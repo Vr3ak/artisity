@@ -6,9 +6,19 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CATEGORIES, type Category } from "@/lib/options";
 import { cn } from "@/lib/utils";
 
-// Tile artwork for the home services row. Drop files into public/categories/ and map them here,
-// e.g. illustration: "/categories/illustration.webp". Unmapped tiles show the brand placeholder.
-const CATEGORY_IMAGES: Partial<Record<Category | "all", string>> = {};
+// Tile artwork (400×200 center crops in public/services/, named by category).
+// Unmapped tiles show the brand placeholder gradient.
+const CATEGORY_IMAGES: Partial<Record<Category | "all", string>> = {
+  illustration: "/services/illustration.jpg",
+  branding_graphic: "/services/branding_graphic.jpg",
+  model_3d_2d: "/services/model_3d_2d.jpg",
+  video_animation: "/services/video_animation.jpg",
+  game_asset: "/services/game_asset.jpg",
+  emote: "/services/emote.jpg",
+  scene_concept_art: "/services/scene_concept_art.jpg",
+  ui_ux: "/services/ui_ux.jpg",
+  fine_art: "/services/fine_art.jpg",
+};
 
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -47,6 +57,7 @@ export function CategoryChips({
   large = false,
   row = false,
   feed = false,
+  base,
 }: {
   active?: string;
   withAll?: boolean;
@@ -54,6 +65,7 @@ export function CategoryChips({
   large?: boolean;
   row?: boolean;
   feed?: boolean;
+  base?: string;
 }) {
   const scroller = row || large;
   const nav = useRef<HTMLElement>(null);
@@ -100,7 +112,7 @@ export function CategoryChips({
         return (
           <Link
             key={label}
-            href={(feed ? "/" : "/artists") + (value ? `?category=${value}` : "")}
+            href={(base ?? (feed ? "/" : "/artists")) + (value ? `?category=${value}` : "")}
             scroll={!feed}
             aria-current={on ? "page" : undefined}
             className={cn(

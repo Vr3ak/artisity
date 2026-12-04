@@ -108,7 +108,7 @@ export function HomeFeed({
             Latest work
           </h2>
           <div className={cn(fade, "-mr-4 min-w-0 md:mr-0", !docked && "pointer-events-none opacity-0")} inert={!docked}>
-            <CategoryChips row feed withAll active={category} bleed="pr-4 md:pr-0" />
+            <CategoryChips row large feed withAll active={category} bleed="pr-4 md:pr-0" />
           </div>
         </div>
       </div>
