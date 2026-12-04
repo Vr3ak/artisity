@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { clip, isUuid } from "@/lib/utils";
 import {
-  PROFILE_REVIEW_COLUMNS,
+  PROFILE_PRODUCT_COLUMNS, PROFILE_REVIEW_COLUMNS,
   ProfileView,
   parseTab,
   type ProfileData,
@@ -26,12 +26,13 @@ async function Artist({
   const { data: artist, error } = await supabase
     .from("profiles")
     .select(
-      `id, username, display_name, avatar_url, cover_url, bio, location, role, categories, commissions_open, created_at, services(category, currency, price_min, price_max), posts!posts_artist_id_fkey(id, title, image_path, image_count), contact_methods(telegram, facebook, instagram), ${PROFILE_REVIEW_COLUMNS}`,
+      `id, username, display_name, avatar_url, cover_url, bio, location, role, categories, commissions_open, created_at, services(category, currency, price_min, price_max), posts!posts_artist_id_fkey(id, title, image_path, image_count), contact_methods(telegram, facebook, instagram), ${PROFILE_REVIEW_COLUMNS}, ${PROFILE_PRODUCT_COLUMNS}`,
     )
     .eq(isUuid(key) ? "id" : "username", decodeURIComponent(key).toLowerCase())
     .eq("role", "artist")
     .order("created_at", { referencedTable: "posts", ascending: false })
     .order("created_at", { referencedTable: "reviews", ascending: false })
+    .order("created_at", { referencedTable: "products", ascending: false })
     .maybeSingle();
   if (error) throw error;
   if (!artist) notFound();

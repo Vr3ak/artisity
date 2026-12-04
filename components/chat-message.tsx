@@ -1,5 +1,6 @@
 'use client'
 
+import { formatBytes } from '@/lib/utils'
 import { Download, FileText, MoreHorizontal, Pause, Pencil, Play, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -22,11 +23,7 @@ export function attachmentKind(type: string): Kind {
   return 'file'
 }
 
-export function formatBytes(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-}
+export { formatBytes }
 
 const formatClock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`

@@ -41,7 +41,7 @@ export function isUnread(
 }
 
 export async function navCounts(supabase: SupabaseClient, userId: string) {
-  const [threads, requests] = await Promise.all([
+  const [threads, requests, orders] = await Promise.all([
     supabase
       .from("conversations")
       .select("messages(id, sender_id), conversation_reads(last_read_id)")
@@ -52,6 +52,11 @@ export async function navCounts(supabase: SupabaseClient, userId: string) {
       .from("requests")
       .select("id", { count: "exact", head: true })
       .or(`and(artist_id.eq.${userId},status.eq.pending),and(client_id.eq.${userId},status.eq.delivered)`),
+    supabase
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("artist_id", userId)
+      .eq("status", "pending"),
   ]);
   const unread = (threads.data ?? []).filter((c) =>
     isUnread(
@@ -60,5 +65,5 @@ export async function navCounts(supabase: SupabaseClient, userId: string) {
       userId,
     ),
   ).length;
-  return { unread, requests: requests.count ?? 0 };
+  return { unread, requests: requests.count ?? 0, orders: orders.count ?? 0 };
 }

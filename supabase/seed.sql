@@ -5,3 +5,7 @@ on conflict (id) do nothing;
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('chat-attachments', 'chat-attachments', false, 52428800)
 on conflict (id) do nothing;
+
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('shop-files', 'shop-files', false, 52428800)
+on conflict (id) do nothing;

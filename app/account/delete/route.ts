@@ -33,8 +33,9 @@ export async function POST(request: NextRequest) {
 
   const { data: conversations, error } = await supabase.from("conversations").select("id");
   if (error) return new Response(error.message, { status: 500 });
-  const [images, attachments] = await Promise.all([
+  const [images, shopFiles, attachments] = await Promise.all([
     listFiles(admin, "profile-images", uid),
+    listFiles(admin, "shop-files", uid),
     Promise.all(conversations.map((c) => listFiles(admin, ATTACHMENT_BUCKET, c.id))),
   ]);
 
@@ -43,6 +44,7 @@ export async function POST(request: NextRequest) {
 
   for (const [bucket, paths] of [
     ["profile-images", images],
+    ["shop-files", shopFiles],
     [ATTACHMENT_BUCKET, attachments.flat()],
   ] as const) {
     if (paths.length === 0) continue;

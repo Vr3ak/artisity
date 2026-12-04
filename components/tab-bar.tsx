@@ -75,6 +75,7 @@ export function TabBar({
   accountLabel,
   unread = 0,
   requests = 0,
+  orders = 0,
 }: {
   signedIn: boolean;
   role: string | null;
@@ -82,6 +83,7 @@ export function TabBar({
   accountLabel: string;
   unread?: number;
   requests?: number;
+  orders?: number;
 }) {
   const path = usePathname();
   const links = [
@@ -90,7 +92,7 @@ export function TabBar({
     { href: "/messages", label: "Messages", icon: <MessageCircle className="size-5" />, active: path.startsWith("/messages"), badge: unread, noun: "unread" },
     { href: "/favorites", label: "Favorites", icon: <Heart className="size-5" />, active: path.startsWith("/favorites") },
   ];
-  const accountActive = /^\/(profile|requests|staff|onboarding)/.test(path);
+  const accountActive = /^\/(profile|requests|orders|staff|onboarding)/.test(path);
 
   return (
     <nav
@@ -113,14 +115,15 @@ export function TabBar({
           signedIn={signedIn}
           role={role}
           requests={requests}
+          orders={orders}
           side="top"
           trigger={
-            <button type="button" aria-label={withCount(accountLabel, requests, "request waiting on you", "requests waiting on you")} className={tabClass}>
+            <button type="button" aria-label={withCount(accountLabel, requests + orders, "item waiting on you", "items waiting on you")} className={tabClass}>
               <Tab
                 active={accountActive}
                 icon={<Avatar url={avatarUrl} className="size-6" />}
                 label="Account"
-                badge={requests}
+                badge={requests + orders}
               />
             </button>
           }
