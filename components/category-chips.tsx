@@ -2,62 +2,40 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import {
-  Box,
-  Brush,
-  ChevronLeft,
-  ChevronRight,
-  Clapperboard,
-  Feather,
-  Gamepad2,
-  LayoutGrid,
-  LayoutTemplate,
-  Mountain,
-  Palette,
-  PenTool,
-  Radio,
-  Smile,
-  type LucideIcon,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CATEGORIES, type Category } from "@/lib/options";
 import { cn } from "@/lib/utils";
 
-const ICONS: Record<Category, { Icon: LucideIcon; from: string; to: string }> = {
-  illustration: { Icon: Brush, from: "#FF8AC4", to: "#D81B72" },
-  branding_graphic: { Icon: PenTool, from: "#FFD84D", to: "#E09400" },
-  model_3d_2d: { Icon: Box, from: "#6FE6FF", to: "#0A84E0" },
-  video_animation: { Icon: Clapperboard, from: "#FF9B70", to: "#E2401B" },
-  game_asset: { Icon: Gamepad2, from: "#7FF0A0", to: "#16A34A" },
-  emote: { Icon: Smile, from: "#F0A6FF", to: "#A21CAF" },
-  scene_concept_art: { Icon: Mountain, from: "#6FFFE0", to: "#0D9488" },
-  streaming_asset: { Icon: Radio, from: "#BBA6FF", to: "#6D28D9" },
-  writing: { Icon: Feather, from: "#D9FF73", to: "#65A30D" },
-  ui_ux: { Icon: LayoutTemplate, from: "#8FB8FF", to: "#2557E8" },
-  fine_art: { Icon: Palette, from: "#FF9A9A", to: "#C81E3A" },
-};
+// Tile artwork for the home services row. Drop files into public/categories/ and map them here,
+// e.g. illustration: "/categories/illustration.webp". Unmapped tiles show the brand placeholder.
+const CATEGORY_IMAGES: Partial<Record<Category | "all", string>> = {};
 
-const chipClass =
-  "group flex shrink-0 items-center rounded-full py-1 pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-function Disc({ Icon, from, to, large }: { Icon: LucideIcon; from?: string; to?: string; large?: boolean }) {
+// Behance's creative-field tab: 44px tall, hugs its label, 6px radius, art under a 70% black scrim
+// that turns accent on hover and when selected.
+function Tile({ label, image, on }: { label: string; image?: string; on: boolean }) {
   return (
-    <span
-      className={cn(
-        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full transition-transform duration-200 ease-out group-hover:-translate-y-0.5 motion-reduce:transition-none",
-        large ? "size-14" : "size-10",
-        from ? "text-white" : "bg-foreground text-background",
+    <span className="relative flex h-11 items-center justify-center overflow-hidden rounded-md bg-gradient-to-br from-brand-brown to-brand-orange px-8">
+      {image && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={image} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
       )}
-      style={
-        from
-          ? {
-              backgroundImage: `linear-gradient(135deg, ${from}, ${to})`,
-              boxShadow: `${large ? "0 8px 18px -8px" : "0 6px 14px -6px"} ${to}, inset 0 1px 0 rgb(255 255 255 / 0.55)`,
-            }
-          : undefined
-      }
-    >
-      <span aria-hidden className="absolute inset-x-1 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/45 to-white/0" />
-      <Icon className={cn("relative drop-shadow-[0_1px_1px_rgb(0_0_0/0.25)]", large ? "size-6" : "size-[18px]")} aria-hidden />
+      <span
+        aria-hidden
+        className={cn(
+          "absolute inset-0 transition-colors duration-150 motion-reduce:transition-none",
+          on ? "bg-primary/90" : "bg-black/70 group-hover:bg-primary/90",
+        )}
+      />
+      <span
+        className={cn(
+          "relative whitespace-nowrap text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none",
+          on ? "text-primary-foreground" : "text-white group-hover:text-primary-foreground",
+        )}
+      >
+        {label}
+      </span>
     </span>
   );
 }
@@ -77,6 +55,7 @@ export function CategoryChips({
   row?: boolean;
   feed?: boolean;
 }) {
+  const scroller = row || large;
   const nav = useRef<HTMLElement>(null);
   const [edge, setEdge] = useState({ start: true, end: true });
   const measure = () => {
@@ -92,30 +71,31 @@ export function CategoryChips({
     el.scrollTo({ left: el.scrollLeft + c.left - box.left - (box.width - c.width) / 2 });
   }, [active]);
   useEffect(() => {
-    if (!row || !nav.current) return;
+    if (!scroller || !nav.current) return;
     const observer = new ResizeObserver(measure);
     observer.observe(nav.current);
     return () => observer.disconnect();
-  }, [row]);
+  }, [scroller]);
   const page = (dir: 1 | -1) => nav.current?.scrollBy({ left: dir * nav.current.clientWidth * 0.8, behavior: "smooth" });
 
   const items = [
-    ...(withAll ? [{ value: undefined, label: "All", disc: { Icon: LayoutGrid } }] : []),
-    ...CATEGORIES.map((c) => ({ value: c.value, label: c.label, disc: ICONS[c.value] })),
+    ...(withAll ? [{ value: undefined, label: "All" }] : []),
+    ...CATEGORIES.map((c) => ({ value: c.value, label: c.label })),
   ];
   const chips = (
     <nav
       ref={nav}
       aria-label="Categories"
-      onScroll={row ? measure : undefined}
+      onScroll={scroller ? measure : undefined}
       className={cn(
         "flex overflow-x-auto py-1 [scrollbar-width:none]",
-        !row && "md:mx-0 md:flex-wrap md:px-0",
-        large ? "gap-x-7 gap-y-4" : "gap-x-5 gap-y-3",
+        large && "snap-x scroll-px-4",
+        "gap-2",
+        !scroller && "md:mx-0 md:flex-wrap md:px-0",
         bleed,
       )}
     >
-      {items.map(({ value, label, disc }) => {
+      {items.map(({ value, label }) => {
         const on = withAll && active === value;
         return (
           <Link
@@ -123,23 +103,24 @@ export function CategoryChips({
             href={(feed ? "/" : "/artists") + (value ? `?category=${value}` : "")}
             scroll={!feed}
             aria-current={on ? "page" : undefined}
-            className={cn(chipClass, large ? "gap-3 text-base font-semibold" : "gap-2.5 text-sm font-medium")}
+            className={cn(
+              "group shrink-0",
+              focusRing,
+              large
+                ? "snap-start rounded-md focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                : cn(
+                    "flex h-9 items-center whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors",
+                    on ? "border-foreground bg-foreground text-background" : "border-border hover:bg-secondary",
+                  ),
+            )}
           >
-            <Disc {...disc} large={large} />
-            <span
-              className={cn(
-                "underline-offset-4 group-hover:underline",
-                on && "font-bold underline decoration-primary-ink decoration-2",
-              )}
-            >
-              {label}
-            </span>
+            {large ? <Tile label={label} image={CATEGORY_IMAGES[value ?? "all"]} on={on} /> : label}
           </Link>
         );
       })}
     </nav>
   );
-  if (!row) return chips;
+  if (!scroller) return chips;
   const arrow = "absolute inset-y-0 z-10 hidden items-center from-background from-60% to-transparent [@media(hover:hover)]:flex";
   const button = "flex size-9 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-float transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
